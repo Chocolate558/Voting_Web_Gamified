@@ -1,0 +1,59 @@
+# Dependencies
+node_modules/
+jspm_packages/
+web_modules/
+bower_components/
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+.pnpm-debug.log*
+
+# Diagnostic reports (https://nodejs.org)
+report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
+
+# Runtime data
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# Coverage & test outputs
+lib-cov
+coverage
+*.lcov
+.nyc_output
+
+# Build outputs & compiled files
+dist/
+build/
+out/
+build/Release
+
+# Environment variables (keep secrets out of Git)
+.env
+.env.local
+.env.*.local
+
+# Caches & temporary files
+.npm
+.eslintcache
+.stylelintcache
+.node_repl_history
+*.tgz
+.yarn-integrity
+.cache
+.parcel-cache
+.next
+.nuxt
+.vite
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

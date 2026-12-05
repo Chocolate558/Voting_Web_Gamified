@@ -1,184 +1,55 @@
-import { motion } from 'framer-motion';
-import type { Variants } from 'framer-motion';
-import PixelIcon, { PixelSprite } from './PixelIcon';
+import { RotatingText } from '../utils/RotatingText';
+import ScrollReveal from '../utils/ScrollReveal';
 
-const fadeUp: Variants = {
-  hidden: { opacity: 0, y: 18 },
-  show: (i = 0) => ({
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.45, ease: 'easeOut', delay: i * 0.08 },
-  }),
-};
+interface HeroProps {
+  onVote?: () => void;
+  onPlayGame?: () => void;
+}
 
-export default function Hero() {
+export default function Hero({ onVote, onPlayGame }: HeroProps) {
   return (
-    <section id="top" className="relative overflow-hidden border-b-2 border-line-soft">
-      <div className="pointer-events-none absolute inset-0 pixel-grid opacity-60" aria-hidden="true" />
+    <section className="min-h-screen flex flex-col items-center justify-center text-center px-4 py-12 sm:p-6 bg-gray-100 dark:bg-gray-950 transition-colors duration-300">
+      <ScrollReveal>
+        <h1 className="text-3xl sm:text-5xl md:text-6xl font-bold text-black dark:text-white mb-4 sm:mb-6 tracking-tight leading-tight">
+          Welcome to the <span className="text-blue-600 dark:text-blue-400">CEIT</span> Family!
+        </h1>
+      </ScrollReveal>
 
-      <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-5 py-16 sm:px-8 sm:py-20 lg:grid-cols-[1.15fr_0.85fr] lg:py-24">
-        {/* ---------- Copy ---------- */}
-        <div>
-          <motion.span
-            variants={fadeUp}
-            initial="hidden"
-            animate="show"
-            custom={0}
-            className="inline-flex items-center gap-2 border-2 border-line bg-surface px-3 py-2 font-pixel text-[8px] uppercase tracking-wider shadow-pixel-sm"
-          >
-            <PixelIcon name="star" size={10} className="text-accent" />
-            Welcome, Class of 2029
-          </motion.span>
+      <ScrollReveal delay={0.15}>
+        <h3 className="w-full max-w-md mx-auto text-xl sm:text-3xl md:text-4xl font-bold tracking-wide text-gray-800 dark:text-gray-300 mb-6 sm:mb-10">
+          Inviting All{" "}
+          <RotatingText
+            words={["Teachers", "Seniors", "Juniors"]}
+            className="text-amber-600 dark:text-amber-400"
+          />
+        </h3>
+      </ScrollReveal>
 
-          <motion.h1
-            variants={fadeUp}
-            initial="hidden"
-            animate="show"
-            custom={1}
-            className="mt-7 font-pixel text-[22px] leading-[1.55] sm:text-[28px] lg:text-[34px]"
-          >
-            Level Up:
-            <br />
-            <span className="text-accent">Welcome</span>{' '}
-            <span className="text-accent-2">Freshers!</span>
-          </motion.h1>
+      <ScrollReveal delay={0.25}>
+        <p className="max-w-2xl text-base sm:text-lg md:text-xl leading-relaxed text-gray-800 dark:text-gray-300">
+          As we embark on a new academic year, we invite our senior CEIT students to join us in welcoming the newest members of our major. Your experience, support, and leadership will help shape their first days — and strengthen the bonds of our department. Together, let’s build a thriving CEIT community.
+        </p>
+      </ScrollReveal>
 
-          <motion.p
-            variants={fadeUp}
-            initial="hidden"
-            animate="show"
-            custom={2}
-            className="mt-6 max-w-xl text-sm leading-7 text-muted sm:text-[15px]"
+      <ScrollReveal delay={0.35}>
+        <div className="mt-10 sm:mt-12 flex flex-col sm:flex-row items-center justify-center gap-4">
+          <button
+            type="button"
+            onClick={onVote}
+            className="hero-btn w-full sm:w-auto px-7 py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-pixel text-sm sm:text-base uppercase tracking-wider border-4 border-slate-900 dark:border-slate-200 shadow-[5px_5px_0px_#0f172a] dark:shadow-[5px_5px_0px_#cbd5e1] active:translate-x-0.5 active:translate-y-0.5 transition-all cursor-pointer"
           >
-            Northfield Institute of Technology invites you to three days of orientation,
-            club recruitments and campus quests. Grab your welcome kit, meet your seniors,
-            and start your first semester one level ahead.
-          </motion.p>
+            Voting Page
+          </button>
 
-          <motion.div
-            variants={fadeUp}
-            initial="hidden"
-            animate="show"
-            custom={3}
-            className="mt-9 flex flex-wrap items-center gap-4"
+          <button
+            type="button"
+            onClick={onPlayGame}
+            className="hero-btn w-full sm:w-auto px-7 py-3.5 bg-amber-500 hover:bg-amber-600 text-slate-950 font-pixel text-sm sm:text-base uppercase tracking-wider border-4 border-slate-900 dark:border-slate-200 shadow-[5px_5px_0px_#0f172a] dark:shadow-[5px_5px_0px_#cbd5e1] active:translate-x-0.5 active:translate-y-0.5 transition-all cursor-pointer"
           >
-            <a href="#schedule" className="pixel-btn pixel-btn-primary">
-              Start Quest
-              <PixelIcon name="chevron" size={12} />
-            </a>
-            <a href="#guide" className="pixel-btn pixel-btn-ghost">
-              RSVP Now
-            </a>
-          </motion.div>
-
-          {/* Micro stats */}
-          <motion.dl
-            variants={fadeUp}
-            initial="hidden"
-            animate="show"
-            custom={4}
-            className="mt-11 grid max-w-md grid-cols-3 gap-3"
-          >
-            {[
-              { k: 'Freshers', v: '1.2K+' },
-              { k: 'Clubs', v: '18' },
-              { k: 'Days', v: '03' },
-            ].map((s) => (
-              <div key={s.k} className="border-2 border-line bg-surface px-3 py-3 shadow-pixel-sm">
-                <dt className="font-pixel text-[7px] uppercase tracking-wider text-muted">
-                  {s.k}
-                </dt>
-                <dd className="mt-2 font-pixel text-[12px] text-accent-2">{s.v}</dd>
-              </div>
-            ))}
-          </motion.dl>
+            Play Game
+          </button>
         </div>
-
-        {/* ---------- Pixel player card ---------- */}
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, ease: 'easeOut', delay: 0.2 }}
-          className="relative mx-auto w-full max-w-sm"
-        >
-          <div className="pixel-card relative z-10 overflow-hidden">
-            {/* card header */}
-            <div className="flex items-center justify-between border-b-2 border-line bg-surface-2 px-4 py-2.5">
-              <span className="font-pixel text-[8px] tracking-wider text-muted">
-                PLAYER CARD
-              </span>
-              <span className="flex gap-1.5">
-                <span className="h-2 w-2 bg-accent" />
-                <span className="h-2 w-2 bg-accent-2" />
-                <span className="h-2 w-2 bg-accent-3" />
-              </span>
-            </div>
-
-            {/* card body */}
-            <div className="p-5">
-              <div className="flex items-center gap-4">
-                <div className="grid h-20 w-20 shrink-0 place-items-center border-2 border-line bg-surface-2">
-                  <PixelSprite name="trophy" size={56} />
-                </div>
-                <div className="min-w-0">
-                  <p className="font-pixel text-[10px] leading-relaxed">NEW FRESHER</p>
-                  <p className="mt-2.5 text-xs leading-6 text-muted">
-                    Class of 2029
-                    <br />
-                    Undeclared · Block A
-                  </p>
-                </div>
-              </div>
-
-              {/* XP bar */}
-              <div className="mt-6">
-                <div className="flex items-center justify-between font-pixel text-[7px] uppercase tracking-wider text-muted">
-                  <span>XP</span>
-                  <span>680 / 1000</span>
-                </div>
-                <div className="mt-2.5 h-4 border-2 border-line bg-surface-2 p-0.5">
-                  <motion.div
-                    initial={{ width: 0 }}
-                    animate={{ width: '68%' }}
-                    transition={{ duration: 0.9, ease: 'easeOut', delay: 0.6 }}
-                    className="h-full bg-accent"
-                  />
-                </div>
-              </div>
-
-              {/* perks */}
-              <ul className="mt-5 space-y-2.5 border-t-2 border-line-soft pt-5">
-                {['Welcome Kit', 'Campus Map', 'Senior Buddy'].map((perk) => (
-                  <li key={perk} className="flex items-center gap-2.5 text-xs text-muted">
-                    <PixelIcon name="check" size={11} className="text-accent" />
-                    {perk}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-
-          {/* Floating pixel confetti (very subtle) */}
-          <motion.span
-            aria-hidden="true"
-            animate={{ y: [0, -8, 0] }}
-            transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
-            className="absolute -left-5 -top-5 h-3 w-3 border-2 border-line bg-accent-3"
-          />
-          <motion.span
-            aria-hidden="true"
-            animate={{ y: [0, 10, 0] }}
-            transition={{ duration: 6.5, repeat: Infinity, ease: 'easeInOut' }}
-            className="absolute -right-4 top-16 h-2.5 w-2.5 border-2 border-line bg-accent-2"
-          />
-          <motion.span
-            aria-hidden="true"
-            animate={{ y: [0, -6, 0] }}
-            transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
-            className="absolute -bottom-4 left-10 h-3 w-3 border-2 border-line bg-accent"
-          />
-        </motion.div>
-      </div>
+      </ScrollReveal>
     </section>
   );
 }

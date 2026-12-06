@@ -12,9 +12,9 @@ const corsOptions: CorsOptions = {
     if (!origin) return callback(null, true);
 
     const allowedOrigins = [
-      "https://ceit-welcome-2025-ytu.netlify.app", // here
+      process.env.FRONTEND_URL, // here
       "http://localhost:5173",
-      "http://localhost:8888",
+      "http://localhost:3000",
       "http://localhost:13092"
     ];
 
@@ -53,6 +53,6 @@ app.get("/", (req: Request, res: Response) => {
 });
 app.use("/api/auth/", authRouter);
 
-app.listen(3000, () => {
-  console.log(`Server is listening on http://localhost:${3000}`);
+app.listen(3001, () => {
+  console.log(`Server is listening on http://localhost:${3001}`);
 });

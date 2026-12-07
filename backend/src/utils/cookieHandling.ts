@@ -30,9 +30,10 @@ function setAuthCookies(
 ) {
   // When rotating, align the cookie's maxAge with the server-side remaining TTL,
   // otherwise the browser keeps a token the server has already expired.
-  const refreshOptions: CookieOptions = refreshTtlSeconds
-    ? { ...refreshCookieOptions, maxAge: refreshTtlSeconds * 1000 }
-    : refreshCookieOptions;
+  const refreshOptions: CookieOptions =
+    refreshTtlSeconds !== undefined
+      ? { ...refreshCookieOptions, maxAge: refreshTtlSeconds * 1000 }
+      : refreshCookieOptions;
 
   return res
     .cookie("access_token", accessToken, accessCookieOptions)

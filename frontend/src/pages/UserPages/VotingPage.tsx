@@ -148,7 +148,7 @@ export default function CandidateCarousel() {
 
   return (
     <section className="relative max-h-screen w-screen pb-10">
-      <Navbar />
+      <Navbar isLogin={false} />
 
       <main className="mx-auto w-full max-w-4xl px-4">
         {/* ---------------- Top: candidate name ---------------- */}

@@ -1,5 +1,5 @@
 import redisClient from "../config/redis.config";
-import { loginProps } from "../types/auth.types";
+import { loginProps, Role, SessionData } from "../types/auth.types";
 import { CODES, serviceError } from "../utils/errorHandling";
 
 import {
@@ -15,14 +15,6 @@ import {
   usedRefreshPrefix,
 } from "../utils/redisPrefix";
 
-interface SessionData {
-  sid: string;
-  user_id: string;
-  role: string;
-  can_vote: boolean;
-  current_refresh_hash: string;
-  created_at: number;
-}
 
 const SESSION_TTL = 7 * 24 * 60 * 60;
 
@@ -32,7 +24,7 @@ const REFRESH_PREFIX_BASE = refreshPrefix("");
 
 async function createSession(
   user_id: string,
-  role: string,
+  role: Role,
   can_vote: boolean
 ) {
   const sid = generateSessionId();
@@ -240,13 +232,12 @@ async function revokeSession(refreshToken: string): Promise<void> {
   );
 }
 
-async function authenticate({ admission_id, password }: loginProps) {
+async function authenticate({ admission_id, password }: loginProps): Promise<{ user_id: string; role: Role; can_vote: boolean; }> {
   // 1. Find user in Supabase.
   // 2. Verify password hash.
   // 3. Check account status.
   // 4. Retrieve current role and voting eligibility.
-  throw serviceError(CODES.ACCOUNT_BLOCKED);
-  return { user_id: "1234", role: "Teacher", can_vote: true };
+  return { user_id: "1234", role: "teacher", can_vote: true };
 }
 
 export { authenticate, createSession, rotateRefreshToken, revokeSession };

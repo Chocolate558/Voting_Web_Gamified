@@ -1,7 +1,9 @@
 import { useEffect, useState, useRef } from "react";
 import { AnimatePresence, motion, type Variants } from "framer-motion";
-import PixelIcon from "../../utils/PixelIcon";
+import { ArrowLeftEndOnRectangleIcon, ArrowRightEndOnRectangleIcon } from "@heroicons/react/16/solid";
 import logo from "../../assets/logo.png";
+import { useAuth } from "../auth/AuthContext";
+import { useNavigate } from "react-router";
 
 const LINKS = [
   { label: "Schedule", href: "#schedule" },
@@ -74,8 +76,11 @@ const footerVariants: Variants = {
   },
 };
 
-export default function Navbar() {
-  const [theme, setTheme] = useState();
+// is pointer-events-none enough
+export default function Navbar({ isLogin=true }: { isLogin?: boolean }) {
+  const navigate = useNavigate();
+  const { logout } = useAuth();
+
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
@@ -136,6 +141,14 @@ export default function Navbar() {
     };
   }, [open]);
 
+  async function handleRoute() {
+    if (isLogin) {
+      navigate("/login");
+    } else {
+      await logout();
+    }
+  }
+
   return (
     <motion.header
       initial={{ y: "-100%", opacity: 0 }}
@@ -164,28 +177,28 @@ export default function Navbar() {
         <div className="flex items-center gap-3">
           {/* Desktop Light/Dark Toggle (hidden on mobile < 640px) */}
           <button
+            onClick={handleRoute}
             type="button"
-            aria-label={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
-            className="pixel-btn hidden sm:flex items-center justify-center gap-2 w-28 h-10 relative z-70"
+            className="pixel-btn hidden opacity-0 pointer-events-none: sm:flex sm:opacity-100 sm:pointer-events-auto items-center justify-center gap-2 w-28 h-10 relative z-70"
           >
+            <span className="font-pixel text-[14px]">
+              {isLogin ? "LOGIN" : "LOGOUT"}
+            </span>
             <AnimatePresence mode="wait" initial={false}>
               <motion.span
-                key={theme}
                 initial={{ opacity: 0, rotate: -25, scale: 0.85 }}
                 animate={{ opacity: 1, rotate: 0, scale: 1 }}
                 exit={{ opacity: 0, rotate: 25, scale: 0.85 }}
                 transition={{ duration: 0.18 }}
                 className="text-accent-3"
               >
-                <PixelIcon
-                  name={theme === "light" ? "moon" : "sun"}
-                  size={14}
-                />
+                {
+                  isLogin ? 
+                  <ArrowRightEndOnRectangleIcon className="w-5 h-5" />:
+                  <ArrowLeftEndOnRectangleIcon className="w-5 h-5" />
+                }
               </motion.span>
             </AnimatePresence>
-            <span className="font-pixel text-[14px]">
-              {theme === "light" ? "DARK" : "LIGHT"}
-            </span>
           </button>
 
           <div ref={menuWrapperRef} className="relative z-60">
@@ -239,18 +252,30 @@ export default function Navbar() {
                   className="mb-4 sm:hidden"
                 >
                   <button
+                    onClick={handleRoute}
                     type="button"
                     tabIndex={open ? 0 : -1}
-                    aria-label={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
                     className="flex w-full items-center justify-between rounded-lg border-2 border-slate-900 bg-white px-3.5 py-2.5 font-pixel text-xs uppercase text-slate-800 shadow-[3px_3px_0px_#0f172a] transition-all active:translate-x-0.5 active:translate-y-0.5 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:shadow-[3px_3px_0px_#020617]"
                   >
-                    <span>
-                      {theme === "light" ? "Dark Mode" : "Light Mode"}
+                    <span className="font-pixel text-[14px]">
+                      {isLogin ? "LOGIN" : "LOGOUT"}
                     </span>
-                    <PixelIcon
-                      name={theme === "light" ? "moon" : "sun"}
-                      size={14}
-                    />
+
+                    <AnimatePresence mode="wait" initial={false}>
+                      <motion.span
+                        initial={{ opacity: 0, rotate: -25, scale: 0.85 }}
+                        animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                        exit={{ opacity: 0, rotate: 25, scale: 0.85 }}
+                        transition={{ duration: 0.18 }}
+                        className="text-accent-3"
+                      >
+                        {
+                          isLogin ? 
+                          <ArrowRightEndOnRectangleIcon className="w-5 h-5" />:
+                          <ArrowLeftEndOnRectangleIcon className="w-5 h-5" />
+                        }
+                      </motion.span>
+                    </AnimatePresence>
                   </button>
                 </motion.div>
 

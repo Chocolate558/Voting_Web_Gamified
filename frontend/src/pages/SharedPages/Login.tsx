@@ -1,14 +1,18 @@
 import { useState, type SubmitEvent } from "react";
 import { motion } from "framer-motion";
-import { useNavigate, Link } from "react-router";
-import { authApi } from "../../api/authApi";
+import { Link, useLocation, useNavigate } from "react-router";
 import { ApiError } from "../../api/apiClient";
 import { EyeIcon, EyeDropperIcon } from "@heroicons/react/16/solid";
 import { ArrowPathIcon } from "@heroicons/react/24/outline";
+import { useAuth } from "../../components/auth/AuthContext";
 // import { useAuth } from '../auth/AuthContext';
 
 // change the background color of the card
 // Loading when isLoading is true
+
+interface LocationState {
+  from?: string;
+}
 
 const ADMISSION_ID_REGEX = /^\d{2}\/\d{5}$/;
 const PASSWORD_REGEX = /^\d{8}$/;
@@ -19,7 +23,11 @@ function getErrorMessage(err: unknown): string {
 }
 
 export default function LoginPage() {
+  const { login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const redirectTo = (location.state as LocationState | null)?.from || "/voting";
 
   const [admissionId, setAdmissionId] = useState("");
   const [password, setPassword] = useState("");
@@ -41,10 +49,8 @@ export default function LoginPage() {
     }
 
     try {
-      await authApi.login({ admission_id: admissionId, password });
-
-      setError("");
-      navigate("/voting", { replace: true });
+      await login({ admission_id: admissionId, password });
+      navigate(redirectTo, { replace: true });
     } catch (error: any) {
       setError(getErrorMessage(error));
     } finally {

@@ -24,7 +24,7 @@ function LandingPage() {
 
   function toVotingPage(event: MouseEvent<HTMLElement>) {
     event.preventDefault();
-    navigate("/login");
+    navigate("/voting");
   }
 
   function toGamePage(event: MouseEvent<HTMLElement>) {
@@ -35,7 +35,7 @@ function LandingPage() {
   return (
     <ReactLenis root options={{ lerp: 0.1, smoothWheel: true }}>
       <div className="min-h-screen bg-[#F4F1EA] dark:bg-gray-950 text-black dark:text-white transition-colors duration-300">
-        <Navbar />
+        <Navbar isLogin={true} />
 
         <main>
           <Hero toVotingPage={toVotingPage} toGamePage={toGamePage} />

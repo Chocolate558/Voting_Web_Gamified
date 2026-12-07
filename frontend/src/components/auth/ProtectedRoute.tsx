@@ -1,12 +1,23 @@
-import { Navigate, useLocation } from 'react-router';
+import { Navigate, useLocation } from "react-router";
+import { useAuth } from "./AuthContext";
 
-export function ProtectedRoute({ isAuthenticated, children }: { isAuthenticated: boolean; children: React.ReactNode }) {
+export function ProtectedRoute({ children }: { children: React.ReactNode }) {
+  const { isAuthenticated, isLoading } = useAuth();
   const location = useLocation();
 
-  if (!isAuthenticated) {
-    // Automatically saves '/voting' or '/game' in state
-    return <Navigate to="/login" state={{ from: location.pathname }} replace />;
+  if (isLoading) {
+    return <div className="min-h-screen grid place-items-center">Loading…</div>;
   }
 
-  return <>{children}</>;
+  if (!isAuthenticated) {
+    return (
+      <Navigate
+        to="/login"
+        state={{ from: location.pathname + location.search }}
+        replace
+      />
+    );
+  }
+
+  return children;
 }

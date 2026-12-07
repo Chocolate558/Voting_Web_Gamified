@@ -1,6 +1,20 @@
 import { apiClient, ApiError } from "./apiClient";
 import axios, { AxiosError } from "axios";
 
+export interface UserProps {
+  user_id: string;
+  sid: string;
+  role: string;
+  can_vote: boolean;
+  exp: Date;
+  iat: Date;
+}
+
+export interface LoginProps {
+  admission_id: string;
+  password: string;
+}
+
 function normalize(err: unknown): ApiError {
   if (axios.isAxiosError(err)) {
     const e = err as AxiosError<{ message?: string; code?: string; retryAfter?: number }>;
@@ -21,9 +35,12 @@ async function request<T>(fn: () => Promise<{ status: number; data: T }>): Promi
 }
 
 export const authApi = {
-  login: (body: { admission_id: string; password: string}) => 
+  login: (body: LoginProps) =>
     request(() => apiClient.post("/api/auth/login", body)),
 
-  logout: async () => 
+  logout: () =>
     request(() => apiClient.post("/api/auth/logout")),
+
+  getMe: (): Promise<{ status: number, data: { user: UserProps } }> =>
+    request(() => apiClient.get("/api/auth/me")),
 };

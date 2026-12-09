@@ -13,7 +13,7 @@ import {
   useScroll,
   useTransform,
 } from 'framer-motion';
-import ScrollReveal from '../../utils/ScrollReveal';
+import ScrollReveal from './ScrollReveal';
 
 interface EventItem {
   title: string;

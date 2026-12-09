@@ -1,6 +1,6 @@
 import { useState, type SubmitEvent } from "react";
 import { motion } from "framer-motion";
-import { Link, useLocation, useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import { ApiError } from "../../api/apiClient";
 import { EyeIcon, EyeDropperIcon } from "@heroicons/react/16/solid";
 import { ArrowPathIcon } from "@heroicons/react/24/outline";
@@ -56,6 +56,10 @@ export default function LoginPage() {
     } finally {
       setIsLoading(false);
     }
+  }
+
+  function backToHome() {
+    navigate("/");
   }
 
   return (
@@ -158,7 +162,8 @@ export default function LoginPage() {
               Start Session →
             </button>
           </form>
-
+          
+          {/* This is link component */}
           <div className="mt-5 pt-4 border-t-2 border-slate-200 dark:border-slate-700 flex items-center justify-between text-xs">
             {isLoading ? (
               <ArrowPathIcon
@@ -166,12 +171,12 @@ export default function LoginPage() {
                 strokeWidth={2.5}
               />
             ) : (
-              <Link
-                to="/"
+              <button
+                onClick={backToHome}
                 className="font-pixel text-[10px] uppercase tracking-wider text-slate-700 hover:text-blue-600 dark:text-slate-300 dark:hover:text-blue-400"
               >
                 ← Back to Home
-              </Link>
+              </button>
             )}
           </div>
         </div>

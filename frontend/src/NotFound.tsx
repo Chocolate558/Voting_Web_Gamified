@@ -1,5 +1,5 @@
-import { RotatingText } from '../src/utils/RotatingText';
-import ScrollReveal from '../src/utils/ScrollReveal'
+import { RotatingText } from './components/UserComponents/RotatingText';
+import ScrollReveal from './components/UserComponents/ScrollReveal'
 import type { MouseEvent } from "react";
 
 interface NotFoundProps {

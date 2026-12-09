@@ -1,4 +1,4 @@
-import ScrollReveal from '../../utils/ScrollReveal';
+import ScrollReveal from './ScrollReveal';
 
 const PILLARS = [
   {

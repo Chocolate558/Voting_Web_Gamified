@@ -1,10 +1,9 @@
-@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=JetBrains+Mono:wght@400;500;700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Geist+Pixel&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Press+Start+2P&family=JetBrains+Mono:wght@400;500;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Geist+Pixel&display=swap");
 @import "tailwindcss";
 
 @custom-variant dark (false);
-
 
 /* ---------- Theme variables ---------- */
 @theme {
@@ -46,7 +45,7 @@
 
   --c-shadow: #141619;
 
-  --c-accent: #10b981;   /* emerald */
+  --c-accent: #10b981; /* emerald */
   --c-accent-2: #2563eb; /* electric blue */
   --c-accent-3: #f59e0b; /* amber */
   --c-on-accent: #ffffff;
@@ -61,7 +60,8 @@ html {
 body {
   background-color: var(--c-bg);
   color: var(--c-text);
-  font-family: 'Geist Pixel', 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-family:
+    "Geist Pixel", "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -72,7 +72,8 @@ body {
 *,
 *::before,
 *::after {
-  transition-property: background-color, border-color, color, fill, stroke, box-shadow;
+  transition-property:
+    background-color, border-color, color, fill, stroke, box-shadow;
   transition-duration: 260ms;
   transition-timing-function: ease;
 }
@@ -104,8 +105,12 @@ body {
   border: 2px solid var(--c-border);
   background-color: var(--c-surface);
   box-shadow: 4px 4px 0 0 var(--c-shadow);
-  transition: transform 160ms ease, box-shadow 160ms ease,
-    background-color 260ms ease, border-color 260ms ease, color 260ms ease;
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease,
+    background-color 260ms ease,
+    border-color 260ms ease,
+    color 260ms ease;
 }
 
 .pixel-card-hover:hover {
@@ -121,14 +126,18 @@ body {
   gap: 0.5rem;
   border: 2px solid var(--c-border);
   padding: 0.875rem 1.25rem;
-  font-family: 'Geist Pixel', monospace;
+  font-family: "Geist Pixel", monospace;
   font-size: 10px;
   text-transform: uppercase;
   line-height: 1;
   letter-spacing: 0.05em;
   box-shadow: 4px 4px 0 0 var(--c-shadow);
-  transition: transform 140ms ease, box-shadow 140ms ease,
-    background-color 260ms ease, border-color 260ms ease, color 260ms ease;
+  transition:
+    transform 140ms ease,
+    box-shadow 140ms ease,
+    background-color 260ms ease,
+    border-color 260ms ease,
+    color 260ms ease;
 }
 
 .menu-btn {
@@ -151,15 +160,21 @@ body {
   line-height: 1;
   letter-spacing: 0.05em;
   box-shadow: 4px 4px 0 0 var(--c-shadow);
-  transition: transform 140ms ease, box-shadow 140ms ease,
-    background-color 260ms ease, border-color 260ms ease, color 260ms ease;
+  transition:
+    transform 140ms ease,
+    box-shadow 140ms ease,
+    background-color 260ms ease,
+    border-color 260ms ease,
+    color 260ms ease;
 }
 
-.pixel-btn:hover, .hero-btn:hover {
+.pixel-btn:hover,
+.hero-btn:hover {
   transform: translate(-2px, -2px);
   box-shadow: 6px 6px 0 0 var(--c-shadow);
 }
-.pixel-btn:active, .hero-btn:active {
+.pixel-btn:active,
+.hero-btn:active {
   transform: translate(2px, 2px);
   box-shadow: 1px 1px 0 0 var(--c-shadow);
 }
@@ -189,8 +204,44 @@ body {
     linear-gradient(to right, var(--c-border-soft) 1px, transparent 1px),
     linear-gradient(to bottom, var(--c-border-soft) 1px, transparent 1px);
   background-size: 28px 28px;
-  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 35%, #000 15%, transparent 78%);
-  mask-image: radial-gradient(ellipse 75% 65% at 50% 35%, #000 15%, transparent 78%);
+  -webkit-mask-image: radial-gradient(
+    ellipse 75% 65% at 50% 35%,
+    #000 15%,
+    transparent 78%
+  );
+  mask-image: radial-gradient(
+    ellipse 75% 65% at 50% 35%,
+    #000 15%,
+    transparent 78%
+  );
+}
+
+@keyframes modal-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  15% {
+    transform: translateX(-10px) rotate(-1deg);
+  }
+  30% {
+    transform: translateX(10px) rotate(1deg);
+  }
+  45% {
+    transform: translateX(-8px) rotate(-0.5deg);
+  }
+  60% {
+    transform: translateX(8px) rotate(0.5deg);
+  }
+  75% {
+    transform: translateX(-4px);
+  }
+  90% {
+    transform: translateX(4px);
+  }
+}
+.animate-modal-shake {
+  animation: modal-shake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
 }
 
 @media (prefers-reduced-motion: reduce) {

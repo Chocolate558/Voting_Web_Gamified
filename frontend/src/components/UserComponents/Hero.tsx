@@ -1,5 +1,5 @@
-import { RotatingText } from '../../utils/RotatingText';
-import ScrollReveal from '../../utils/ScrollReveal';
+import { RotatingText } from './RotatingText';
+import ScrollReveal from './ScrollReveal';
 import type { MouseEvent } from "react";
 
 interface HeroProps {

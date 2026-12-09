@@ -237,7 +237,7 @@ async function authenticate({ admission_id, password }: loginProps): Promise<{ u
   // 2. Verify password hash.
   // 3. Check account status.
   // 4. Retrieve current role and voting eligibility.
-  return { user_id: "1234", role: "teacher", can_vote: true };
+  return { user_id: "1234", role: "admin", can_vote: true };
 }
 
 export { authenticate, createSession, rotateRefreshToken, revokeSession };

@@ -1,8 +1,8 @@
 import { Navigate, useLocation } from "react-router";
 import { useAuth } from "./AuthContext";
 
-export function ProtectedRoute({ children }: { children: React.ReactNode }) {
-  const { isAuthenticated, isLoading } = useAuth();
+export function ProtectedRoute({ to, children }: { to: 'votingPage' | 'adminPage', children: React.ReactNode }) {
+  const { isAuthenticated, isLoading, user } = useAuth();
   const location = useLocation();
 
   if (isLoading) {
@@ -17,6 +17,17 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
         replace
       />
     );
+  }
+
+  if (
+    (to == "votingPage" && !user?.can_vote) || 
+    (to == "adminPage" && user?.role != "admin")
+  ) {
+    return (
+      <Navigate
+        to="/unauthorizedPage"
+      />
+    )
   }
 
   return children;

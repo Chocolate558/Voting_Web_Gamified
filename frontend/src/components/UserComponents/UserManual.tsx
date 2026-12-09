@@ -1,5 +1,5 @@
 import { Fragment, useState } from 'react';
-import ScrollReveal from '../../utils/ScrollReveal';
+import ScrollReveal from './ScrollReveal';
 
 type Step = { title: string; description: string };
 

@@ -36,6 +36,7 @@ build/Release
 
 # Environment variables (keep secrets out of Git)
 .env
+.env.*
 .env.local
 .env.*.local
 

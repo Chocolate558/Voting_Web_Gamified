@@ -16,7 +16,7 @@ export function RedirectedRoute({ children }: { children: React.ReactNode }) {
     return children;
   }
 
-  if (user && ["teacher", "student"].includes(user.role) && user.can_vote) {
+  if (user && ["teacher", "student"].includes(user.role)) {
     return <Navigate to="/voting" replace />
   }
 

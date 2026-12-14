@@ -1,6 +1,7 @@
 import redisClient from "../config/redis.config";
 import { loginProps, Role, SessionData } from "../types/auth.types";
 import { CODES, serviceError } from "../utils/errorHandling";
+import argon2 from "argon2";
 
 import {
   generateRawRefreshToken,
@@ -14,6 +15,7 @@ import {
   refreshPrefix,
   usedRefreshPrefix,
 } from "../utils/redisPrefix";
+import supabase from "../config/supabase.config";
 
 
 const SESSION_TTL = 7 * 24 * 60 * 60;
@@ -25,7 +27,7 @@ const REFRESH_PREFIX_BASE = refreshPrefix("");
 async function createSession(
   user_id: string,
   role: Role,
-  can_vote: boolean
+  gender: "male" | "female"
 ) {
   const sid = generateSessionId();
 
@@ -36,7 +38,7 @@ async function createSession(
     sid,
     user_id,
     role,
-    can_vote,
+    gender,
     current_refresh_hash: refreshHash,
     created_at: Math.floor(Date.now() / 1000),
   };
@@ -58,7 +60,7 @@ async function createSession(
     throw serviceError(CODES.INTERNAL);
   }
 
-  const accessToken = generateAccessToken({ user_id, sid, role, can_vote });
+  const accessToken = generateAccessToken({ user_id, sid, role, gender });
 
   return { accessToken, refreshToken };
 }
@@ -176,7 +178,7 @@ async function rotateRefreshToken(
     user_id: session.user_id,
     sid: session.sid,
     role: session.role,
-    can_vote: session.can_vote,
+    gender: session.gender
   });
 
   return {
@@ -232,12 +234,42 @@ async function revokeSession(refreshToken: string): Promise<void> {
   );
 }
 
-async function authenticate({ admission_id, password }: loginProps): Promise<{ user_id: string; role: Role; can_vote: boolean; }> {
+async function authenticate({ admission_id, password }: loginProps): Promise<{ user_id: string; role: Role; gender: "male" | "female" }> {
   // 1. Find user in Supabase.
   // 2. Verify password hash.
   // 3. Check account status.
   // 4. Retrieve current role and voting eligibility.
-  return { user_id: "1234", role: "admin", can_vote: true };
+  const { data, error } = await supabase
+    .from("voters")
+    .select("voter_id, role, gender, passwordhash")
+    .eq("admission_id", admission_id)
+    .maybeSingle();
+
+  if (error) throw new Error(error.message);
+
+  if (!data) throw serviceError(CODES.INVALID_CREDENTIALS);
+
+  const passwordhash = data.passwordhash;
+  const isMatch = argon2.verify(passwordhash, password);
+
+  if (!isMatch) throw serviceError(CODES.INVALID_CREDENTIALS);
+
+  return { user_id: data.voter_id, role: data.role, gender: data.gender };
 }
 
-export { authenticate, createSession, rotateRefreshToken, revokeSession };
+async function getUser({ user_id }: { user_id: string }) {
+  const { data, error } = await supabase
+    .from("voters")
+    .select("role, gender")
+    .eq("voter_id", user_id);
+
+  console.log("data: ", data);
+
+  if (error) throw new Error(error.message);
+
+  const user = data[0];
+
+  return { user_id, role: user.role, gender: user.gender }
+}
+
+export { authenticate, createSession, rotateRefreshToken, revokeSession, getUser };

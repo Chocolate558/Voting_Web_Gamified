@@ -1,7 +1,10 @@
 export const uid = () =>
   Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 
-export const formatNumber = (n: number) => n.toLocaleString("en-US");
+export const formatNumber = (n: number) => {
+  if (!n) return "0";
+  return n.toLocaleString("en-US");
+};
 
 export function timeAgo(iso: string) {
   const seconds = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
@@ -15,12 +18,17 @@ export function timeAgo(iso: string) {
 }
 
 export const DEPARTMENTS = [
-  "Computer Science",
-  "Information Technology",
-  "Electronics",
-  "Electrical",
-  "Mechanical",
-  "Civil",
-  "AI & Data Science",
-  "Business Administration",
+  "C",
+  "Mech",
+  "EP",
+  "EC",
+  "CEIT",
+  "McE",
+  "ChE",
+  "Tex",
+  "Mn",
+  "PE",
+  "Arch",
+  "Tele",
+  "FE"
 ];

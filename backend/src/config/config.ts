@@ -1,7 +1,7 @@
 import token from "./token.config";
 
 const config = {
-  token,
+  token
 }
 
 export default config;

@@ -71,11 +71,10 @@ const PILLARS = [
 ];
 
 const SKILLS = [
-  'Data Structures',
-  'Algorithms',
-  'Web Development',
-  'Mobile Apps',
-  'AI & Machine Learning',
+  'Data Structures and Algorithms',
+  'Digital Electronics',
+  'Engineering Circuit Analysis',
+  'Programming Language',
   'Embedded Systems',
   'Networking',
   'Cybersecurity',

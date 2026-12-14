@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, NavLink } from "react-router";
+import { Link, NavLink, useNavigate } from "react-router";
 import {
   ArrowRightIcon,
   ArrowRightStartOnRectangleIcon,
@@ -7,12 +7,11 @@ import {
   ExclamationTriangleIcon,
   LifebuoyIcon,
   LockClosedIcon,
-  RadioIcon,
   SparklesIcon,
   UserCircleIcon,
 } from "@heroicons/react/16/solid";
-import { useCandidates } from "../../store/CandidateStore";
 import { useAuth } from "../../components/auth/AuthContext";
+import { useVotingStatus } from "../../lib/queries/admin.queries";
 
 const links = [
   { to: "/admin", label: "Dashboard", icon: LifebuoyIcon, end: true },
@@ -22,8 +21,9 @@ const links = [
 ];
 
 export default function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const navigate = useNavigate();
   const { logout } = useAuth();
-  const { state } = useCandidates();
+  const { data: votingOpen } = useVotingStatus();
 
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [isShaking, setIsShaking] = useState(false);
@@ -48,6 +48,7 @@ export default function Sidebar({ open, onClose }: { open: boolean; onClose: () 
   const handleConfirmClick = () => {
     closeLogoutModal();
     logout();
+    navigate("/", { replace: true });
   };
 
   return (
@@ -127,27 +128,27 @@ export default function Sidebar({ open, onClose }: { open: boolean; onClose: () 
             <div className="flex items-center gap-2">
               <span
                 className={`relative flex h-2.5 w-2.5 ${
-                  state.votingOpen ? "" : "opacity-50"
+                  votingOpen ? "" : "opacity-50"
                 }`}
               >
-                {state.votingOpen && (
+                {votingOpen && (
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                 )}
                 <span
                   className={`relative inline-flex h-2.5 w-2.5 rounded-full ${
-                    state.votingOpen ? "bg-emerald-500" : "bg-slate-500"
+                    votingOpen ? "bg-emerald-500" : "bg-slate-500"
                   }`}
                 />
               </span>
               <span className="text-xs font-semibold text-white">
-                {state.votingOpen ? "Voting is LIVE" : "Voting paused"}
+                {votingOpen ? "Voting is LIVE" : "Voting paused"}
               </span>
             </div>
-            <p className="mt-1 flex items-center gap-1 text-[11px] text-slate-400">
+            {/* <p className="mt-1 flex items-center gap-1 text-[11px] text-slate-400">
               <RadioIcon className="h-3 w-3" />
               {state.candidates.filter((c) => c.status === "active").length} active
               candidates
-            </p>
+            </p> */}
           </div>
         </div>
       </aside>

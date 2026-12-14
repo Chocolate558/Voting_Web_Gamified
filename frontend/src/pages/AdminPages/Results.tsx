@@ -1,16 +1,28 @@
 import { useState } from "react";
 import { ArrowPathRoundedSquareIcon } from "@heroicons/react/16/solid";
-import { useCandidates } from "../../store/CandidateStore";
 import LiveResults from "../../components/AdminComponents/LiveResults";
 import ConfirmDialog from "../../components/AdminComponents/ConfirmDialog";
 import { formatNumber } from "../../lib/utils";
+import { useCandidates, useVotes } from "../../lib/queries/admin.queries";
+import { useMemo } from "react";
+import type { Candidate, Votes } from "../../api/adminApi";
 
 export default function Results() {
-  const { state, toggleVoting } = useCandidates();
+  // const { state, toggleVoting } = useCandidates();
+  const { data: candidatesData } = useCandidates();
+  const candidates = useMemo(() => (candidatesData ?? []) as Candidate[], [candidatesData]);
+  
+  const { data: votesData } = useVotes();
+  const votes = useMemo(() => (votesData ?? {}) as Votes, [votesData]);
+
   const [isModalVisible, setIsModalVisible] = useState(false);
 
-  const totalVotes = state.candidates.reduce((sum, c) => sum + c.votes, 0);
-  const ranked = [...state.candidates].sort((a, b) => b.votes - a.votes);
+  const totalVotes = candidates.reduce((sum, c) => sum + votes[c.candidate_id], 0);
+  const ranked = [...candidates].sort((a, b) => votes[b.candidate_id] - votes[a.candidate_id]);
+
+  const state = {
+    votingOpen: true,
+  }
   // const podium = ranked.slice(0, 3);
 
   // Arrange as [2nd, 1st, 3rd] for the classic podium look
@@ -28,6 +40,10 @@ export default function Results() {
     console.log("Voting session paused");
     closeModal();
   };
+
+  function toggleVoting(): void {
+    throw new Error("Function not implemented.");
+  }
 
   return (
     <div className="space-y-6">
@@ -115,7 +131,7 @@ export default function Results() {
             {ranked.length} candidates
           </span>
         </div>
-        <LiveResults candidates={state.candidates} />
+        <LiveResults candidates={candidates} votes={votes} />
       </section>
 
       {isModalVisible && 

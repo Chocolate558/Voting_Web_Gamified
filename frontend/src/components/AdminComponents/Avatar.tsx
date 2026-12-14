@@ -35,7 +35,7 @@ export default function Avatar({
     return (
       <img
         src={photoUrl}
-        alt={name}
+        alt={initials}
         className={`${sizes[size]} shrink-0 rounded-full object-cover ring-2 ring-white`}
       />
     );

@@ -14,9 +14,6 @@ interface LocationState {
   from?: string;
 }
 
-const ADMISSION_ID_REGEX = /^\d{2}\/\d{5}$/;
-const PASSWORD_REGEX = /^\d{8}$/;
-
 function getErrorMessage(err: unknown): string {
   if (err instanceof ApiError) return err.message;
   return "Something went wrong. Please try again.";
@@ -40,9 +37,7 @@ export default function LoginPage() {
     e.preventDefault();
     if (
       !admissionId.trim() ||
-      !password.trim() ||
-      !ADMISSION_ID_REGEX.test(admissionId) ||
-      !PASSWORD_REGEX.test(password)
+      !password.trim()
     ) {
       setError("Enter Valid credentials to continue.");
       return;
@@ -52,6 +47,7 @@ export default function LoginPage() {
       await login({ admission_id: admissionId, password });
       navigate(redirectTo, { replace: true });
     } catch (error: any) {
+      console.log(error.message);
       setError(getErrorMessage(error));
     } finally {
       setIsLoading(false);

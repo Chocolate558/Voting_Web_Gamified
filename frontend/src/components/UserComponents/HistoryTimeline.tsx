@@ -90,7 +90,7 @@ export default function HistoryTimeline() {
       <motion.div
         // style={{ opacity: headingOpacity, y: headingY }}
         style={{ y: headingY }}
-        className="sticky top-16 z-20 mx-auto max-w-2xl py-2 sm:py-3 text-center pointer-events-none"
+        className="sticky top-12 z-20 mx-auto max-w-2xl py-2 sm:py-3 text-center pointer-events-none"
       >
         <span className="inline-block rounded-md border-2 border-slate-900 bg-white px-2.5 py-0.5 font-pixel text-[10px] sm:text-xs uppercase tracking-widest text-blue-600 shadow-[2px_2px_0px_#0f172a] dark:border-slate-700 dark:bg-slate-800 dark:text-blue-400 dark:shadow-[2px_2px_0px_#020617]">
           1920 — Present • Chronicle
@@ -178,14 +178,14 @@ function Card({
           {/* Description column */}
           <div className="flex w-full md:w-[40%] flex-col min-h-0 flex-1 md:flex-initial">
             <div className="flex-1 overflow-y-auto rounded-xl border-2 border-slate-900 bg-white p-3 sm:p-5 shadow-[3px_3px_0px_#0f172a] sm:shadow-[4px_4px_0px_#0f172a] dark:border-slate-700 dark:bg-slate-800 dark:shadow-[3px_3px_0px_#020617] sm:dark:shadow-[4px_4px_0px_#020617]">
-              <p className="text-xs sm:text-[15px] leading-relaxed text-slate-900 first-letter:text-base sm:first-letter:text-[22px] first-letter:font-bold dark:text-slate-100">
+              <p className="text-[13px] min-[400px]:text-[15px] leading-relaxed text-slate-900 first-letter:text-base sm:first-letter:text-[22px] first-letter:font-bold dark:text-slate-100 overflow-y-hidden">
                 {description}
               </p>
             </div>
           </div>
 
           {/* Image column */}
-          <div className="relative h-28 sm:h-40 md:h-full w-full md:w-[60%] shrink-0 overflow-hidden rounded-xl border-3 sm:border-4 border-slate-900 shadow-[3px_3px_0px_#0f172a] sm:shadow-[4px_4px_0px_#0f172a] dark:border-slate-700 dark:shadow-[3px_3px_0px_#020617] sm:dark:shadow-[4px_4px_0px_#020617]">
+          <div className="relative h-57 sm:h-55 md:h-full w-full md:w-[60%] shrink-0 overflow-hidden rounded-xl border-3 sm:border-4 border-slate-900 shadow-[3px_3px_0px_#0f172a] sm:shadow-[4px_4px_0px_#0f172a] dark:border-slate-700 dark:shadow-[3px_3px_0px_#020617] sm:dark:shadow-[4px_4px_0px_#020617]">
             <motion.div
               className="h-full w-full bg-amber-400 will-change-transform"
               style={{ scale: imageScale }}

@@ -54,6 +54,7 @@ const CODES = Object.freeze({
   INVALID_REFRESH:     "INVALID_REFRESH",
   TOO_MANY_REQUESTS:   "TOO_MANY_REQUESTS",
   INTERNAL:            "INTERNAL",
+  TEMPLATE_NOT_FOUND:  "TEMPLATE_NOT_FOUND",
 });
 
 type ServiceErrorCode = (typeof CODES)[keyof typeof CODES];
@@ -67,11 +68,12 @@ const HTTP_MAP: Record<ServiceErrorCode, HttpErrorMapping> = {
   [CODES.RESEND_COOLDOWN]:     { status: 429, message: "Please wait before requesting another code." },
   [CODES.EMAIL_EXISTS]:        { status: 409, message: "This email is already registered." },
   [CODES.EMAIL_SEND_FAILED]:   { status: 502, message: "Could not send email. Please try again." },
-  [CODES.INVALID_CREDENTIALS]: { status: 401, message: "Invalid email or password." },
+  [CODES.INVALID_CREDENTIALS]: { status: 401, message: "Invalid admission_id or password." },
   [CODES.INVALID_TOKEN]:       { status: 401, message: "Invalid or missing token." },
   [CODES.INVALID_REFRESH]:     { status: 401, message: "Session expired. Please log in again." },
   [CODES.TOO_MANY_REQUESTS]:   { status: 429, message: "Too many requests. Please slow down." },
   [CODES.INTERNAL]:            { status: 500, message: "Something went wrong. Please try again." },
+  [CODES.TEMPLATE_NOT_FOUND]:  { status: 404, message: "Template not found in the database. Admin must import it."}
 };
 
 function serviceError(code: ServiceErrorCode, cause: unknown = null, meta: ServiceErrorMeta = {}): ServiceError {

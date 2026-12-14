@@ -21,3 +21,16 @@ export interface VoteEvent {
   at: string;
   count: number;
 }
+
+export interface Voter {
+  voter_id: string;
+  admission_id: string;
+  name: string;
+  department: string;
+  year: string | null;
+  semester: string | null;
+  rollnum: string | null;
+  gender: string | null;
+  role: string;
+  has_voted: boolean;
+}

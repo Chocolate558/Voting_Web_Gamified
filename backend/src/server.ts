@@ -1,9 +1,14 @@
-import 'dotenv/config';
+import "dotenv/config";
 import express, { NextFunction, Request, Response } from "express";
 import cors, { CorsOptions } from "cors";
 import cookieParser from "cookie-parser";
 import authRouter from "./routes/auth.route";
-import { authMiddleware } from "./middlewares/auth.middleware";
+import adminRouter from "./routes/admin.route";
+import votesRouter from "./routes/vote.route";
+import { authMiddleware, requireAuth } from "./middlewares/auth.middleware";
+import { requireAdminAccess } from "./middlewares/admin.middleware";
+import candidateRouter from "./routes/candidate.route";
+import supabase from "./config/supabase.config";
 
 const app = express();
 
@@ -45,6 +50,7 @@ const corsOptions: CorsOptions = {
     "Accept",
     "Origin",
     "X-Requested-With",
+    "Idempotency-Key",
   ],
   exposedHeaders: ["Date", "ETag"],
   maxAge: 86400,
@@ -55,12 +61,35 @@ app.use(cors(corsOptions));
 app.use(express.json({ limit: "10kb" }));
 app.use(cookieParser());
 
-app.get("/", (_req: Request, res: Response) => {
+app.get("/", async (_req: Request, res: Response) => {
+  // await createVoterRecord({
+  //   name: "Bo Lote See",
+  //   password: "12345678",
+  //   year: "3",
+  //   semester: "1",
+  //   rollnum: "1",
+  //   gender: "female",
+  //   role: "admin",
+  //   admission_id: "24/696969",
+  //   department: "CEIT",
+  // });
+
+  const { error } = await supabase.rpc("cast_vote", {
+    p_voter_id: "dc2871a5-84d9-4c62-b86f-a5a1dbfeb5d7",
+    p_candidate_id: "60d82eda-5deb-4978-b731-f7ac98e59214",
+  });
+
+  console.log("error: ", error);
+
   return res.status(200).json({ message: "Server is working." });
 });
 
 app.use(authMiddleware);
 app.use("/api/auth", authRouter);
+app.use("/api/admin", requireAuth, requireAdminAccess, adminRouter);
+app.use("/api/candidates", candidateRouter);
+app.use("/api/votes", requireAuth, votesRouter); //
+// app.use("/api/results", resultRouter); // public read when closed
 
 // 404
 app.use((_req: Request, res: Response) => {

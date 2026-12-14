@@ -1,21 +1,27 @@
-// src/pages/Dashboard.tsx
 import { Link } from "react-router";
-// import { Activity, ArrowRight, Plus, Trophy, Users, Vote } from "lucide-react";
-import { AcademicCapIcon, UserCircleIcon, VideoCameraIcon, TrophyIcon, ArrowRightCircleIcon, PlusCircleIcon } from "@heroicons/react/16/solid";
-import { useCandidates } from "../../store/CandidateStore";
+import { AcademicCapIcon, UserCircleIcon, VideoCameraIcon, TrophyIcon, ArrowRightCircleIcon } from "@heroicons/react/16/solid";
+import { useCandidates, useVoters, useVotes } from "../../lib/queries/admin.queries";
 import StatCard from "../../components/AdminComponents/StatCard"
 import LiveResults from "../../components/AdminComponents/LiveResults";
-// import Avatar from "../../components/AdminComponents/Avatar";
 import { formatNumber } from "../../lib/utils";
+import { useMemo } from "react";
+import type { Voter, Votes, Candidate } from "../../api/adminApi";
 
-// total votes -> total votes / total students + teachers
+// all three hooks??
 export default function Dashboard() {
-  const { state } = useCandidates();
-  const { candidates, votingOpen } = state;
+  const { data: candidateData } = useCandidates();
+  const candidates = useMemo(() => (candidateData ?? []) as Candidate[], [candidateData]);
 
-  const totalVotes = candidates.reduce((sum, c) => sum + c.votes, 0);
-  const activeCount = candidates.filter((c) => c.status === "active").length;
-  // const leader = [...candidates].sort((a, b) => b.votes - a.votes)[0];
+  const { data: voterData } = useVoters();
+  const voters = useMemo(() => (voterData ?? []) as Voter[], [voterData]);
+
+  const { data: votesData } = useVotes();
+  const votes = useMemo(() => (votesData ?? {}) as Votes, [votesData]);
+  
+  const totalVotes = Object.values(votes).reduce((sum, val) => sum + val, 0);
+  // const activeCount = candidates.filter((c) => c.status === "active").length;
+  const kingCandidates = candidateData?.filter(c => c.category == 'king').length;
+  const queenCandidates = candidateData?.filter(c => c.category == 'queen').length;
 
   return (
     <div className="space-y-6">
@@ -23,13 +29,13 @@ export default function Dashboard() {
         <StatCard
           label="Total candidates"
           value={String(candidates.length)}
-          hint={`${activeCount} currently accepting votes`}
+          hint={`${kingCandidates} king candidates and ${queenCandidates} queen candidates`}
           icon={UserCircleIcon}
           accent="indigo"
         />
         <StatCard
           label="Valid Voters"
-          value={formatNumber(totalVotes)}
+          value={formatNumber(voters.length)}
           hint="Total valid voters"
           icon={TrophyIcon}
           accent="amber"
@@ -50,8 +56,10 @@ export default function Dashboard() {
         /> */}
         <StatCard
           label="Voting status"
-          value={votingOpen ? "Live" : "Paused"}
-          hint={votingOpen ? "Results updating in real time" : "Voters cannot cast votes"}
+          // value={votingOpen ? "Live" : "Paused"}
+          // hint={votingOpen ? "Results updating in real time" : "Voters cannot cast votes"}
+          value="Live"
+          hint="Results updating in real time"
           icon={AcademicCapIcon}
           accent="sky"
         />
@@ -73,7 +81,7 @@ export default function Dashboard() {
               <ArrowRightCircleIcon className="h-3.5 w-3.5" />
             </Link>
           </div>
-          <LiveResults candidates={candidates} limit={5} />
+          <LiveResults candidates={candidates} votes={votes} limit={5} />
         </section>
 
         {/* <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">

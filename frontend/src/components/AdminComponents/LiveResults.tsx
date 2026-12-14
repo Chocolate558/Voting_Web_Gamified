@@ -1,38 +1,21 @@
 import { useMemo, useState } from "react";
 import { TrophyIcon } from "@heroicons/react/16/solid";
-import type { Candidate } from "../../types";
+import type { Candidate, Votes } from "../../api/adminApi";
 import Avatar from "./Avatar";
 import { formatNumber } from "../../lib/utils";
 
 interface LiveResultsProps {
   candidates: Candidate[];
+  votes: Votes;
   limit?: number;
   defaultView?: "split" | "king" | "queen";
-}
-
-function getCategory(c: Candidate): "king" | "queen" | "other" {
-  // Adjust this property if your Candidate type uses a different field name
-  const raw = String(
-    (c as Candidate & { role?: string; category?: string; gender?: string })
-      .role ??
-      (c as Candidate & { role?: string; category?: string; gender?: string })
-        .category ??
-      (c as Candidate & { role?: string; category?: string; gender?: string })
-        .gender ??
-      ""
-  )
-    .trim()
-    .toLowerCase();
-
-  if (raw === "king" || raw === "male" || raw === "mr") return "king";
-  if (raw === "queen" || raw === "female" || raw === "ms") return "queen";
-  return "other";
 }
 
 function CandidateCategoryTable({
   title,
   subtitle,
   items,
+  votes,
   firstTitle,
   secondTitle,
   accent,
@@ -40,6 +23,7 @@ function CandidateCategoryTable({
   title: string;
   subtitle: string;
   items: Candidate[];
+  votes: Votes;
   firstTitle: "King" | "Queen";
   secondTitle: "Prince" | "Princess";
   accent: "indigo" | "rose";
@@ -86,10 +70,11 @@ function CandidateCategoryTable({
               {items.map((c, index) => {
                 const isFirst = index === 0;
                 const isSecond = index === 1;
+                const candidateVotes = votes[c.candidate_id] ?? 0;
 
                 return (
                   <tr
-                    key={c.id}
+                    key={c.candidate_id}
                     className={`transition hover:bg-slate-50/70 ${
                       isFirst ? "bg-amber-50/30" : ""
                     }`}
@@ -99,13 +84,13 @@ function CandidateCategoryTable({
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2.5">
-                        <Avatar name={c.name} photoUrl={c.photoUrl} size="sm" />
+                        <Avatar name={c.voters.name || ""} photoUrl={c.imagepath} size="sm" />
                         <div className="min-w-0">
                           <p className="truncate text-sm font-semibold text-slate-900">
-                            {c.name}
+                            {c.voters.name}
                           </p>
                           <p className="truncate text-xs text-slate-500">
-                            {c.department} · {c.batch}
+                            {c.voters.department}
                           </p>
                         </div>
                       </div>
@@ -129,7 +114,7 @@ function CandidateCategoryTable({
                       )}
                     </td>
                     <td className="px-4 py-3 text-right text-sm font-bold tabular-nums text-slate-900">
-                      {formatNumber(c.votes)}
+                      {formatNumber(candidateVotes)}
                     </td>
                   </tr>
                 );
@@ -144,20 +129,23 @@ function CandidateCategoryTable({
 
 export default function LiveResults({
   candidates,
-  limit
+  votes,
+  limit,
 }: LiveResultsProps) {
   const [view, setView] = useState<"king" | "queen">("king");
 
   const { kings, queens } = useMemo(() => {
-    const sorted = [...candidates].sort((a, b) => b.votes - a.votes);
-    const kingList = sorted.filter((c) => getCategory(c) === "king");
-    const queenList = sorted.filter((c) => getCategory(c) === "queen");
+    const sorted = [...candidates].sort(
+      (a, b) => (votes[b.candidate_id] ?? 0) - (votes[a.candidate_id] ?? 0)
+    );
+    const kingList = sorted.filter((c) => c.category === "king");
+    const queenList = sorted.filter((c) => c.category === "queen");
 
     return {
       kings: typeof limit === "number" ? kingList.slice(0, limit) : kingList,
       queens: typeof limit === "number" ? queenList.slice(0, limit) : queenList,
     };
-  }, [candidates, limit]);
+  }, [candidates, votes, limit]);
 
   return (
     <div className="space-y-4">
@@ -190,25 +178,25 @@ export default function LiveResults({
       </div>
 
       {/* Tables */}
-      <div
-        className="grid grid-cols-1"
-      >
-        {(view === "king") && (
+      <div className="grid grid-cols-1">
+        {view === "king" && (
           <CandidateCategoryTable
             title="King candidates"
             subtitle="Leading for King & Prince"
             items={kings}
+            votes={votes}
             firstTitle="King"
             secondTitle="Prince"
             accent="indigo"
           />
         )}
 
-        {(view === "queen") && (
+        {view === "queen" && (
           <CandidateCategoryTable
             title="Queen candidates"
             subtitle="Leading for Queen & Princess"
             items={queens}
+            votes={votes}
             firstTitle="Queen"
             secondTitle="Princess"
             accent="rose"

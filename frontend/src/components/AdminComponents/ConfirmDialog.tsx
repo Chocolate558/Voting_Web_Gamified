@@ -20,6 +20,7 @@ export default function ConfirmDialog({
 }: ConfirmProps) {
   const [isShaking, setIsShaking] = useState(false);
   const [confirmText, setConfirmText] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
 
   const normalizedPhrase = (confirmPharse ?? "").trim().toUpperCase();
   const isConfirmed =
@@ -39,13 +40,21 @@ export default function ConfirmDialog({
     closeModal();
   };
 
-  const handleSubmit = () => {
-    if (!isConfirmed) {
-      triggerShake();
-      return;
+  // handleAction: () => void | Promise<void>;
+
+  const handleSubmit = async () => {
+    if (!isConfirmed) { triggerShake(); return; }
+
+    setIsLoading(true);
+    try {
+      await handleAction();   // ← await the mutation
+      handleClose();          // ← only close on success
+    } catch (err) {
+      console.error("Toggle voting failed:", err);
+      // optionally show an error message; keep the dialog open
+    } finally {
+      setIsLoading(false);
     }
-    handleAction();
-    handleClose();
   };
 
   useEffect(() => {
@@ -148,7 +157,7 @@ export default function ConfirmDialog({
                 : "cursor-not-allowed bg-slate-800 text-slate-500"
             }`}
           >
-            {confirmLabel}
+            {isLoading ? "Loading..." : confirmLabel}
           </button>
         </div>
       </div>

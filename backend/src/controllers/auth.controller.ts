@@ -7,6 +7,7 @@ import {
   createSession,
   rotateRefreshToken,
   revokeSession,
+  getUser,
 } from "../services/auth.service";
 import {
   setAuthCookies,
@@ -22,33 +23,30 @@ async function loginFunction(req: Request, res: Response) {
       throw serviceError(CODES.INVALID_CREDENTIALS);
     }
 
-    const { user_id, role, can_vote } = await authenticate({ admission_id, password });
-    const { accessToken, refreshToken } = await createSession(user_id, role, can_vote);
+    const { user_id, role, has_voted, gender } = await authenticate({ admission_id, password });
+    const { accessToken, refreshToken } = await createSession(user_id, role, has_voted, gender);
 
     setAuthCookies(res, accessToken, refreshToken);
-    console.log("User logged in successfully.");
     return res.status(200).json({ message: "User logged in successfully." });
   } catch (error: any) {
+    console.log("error: ", error.message);
     return sendError(res, error, "loginFunction");
   }
 }
 
 async function logoutFunction(req: Request, res: Response) {
-  try {
-    const refreshToken = getRefreshTokenFromCookie(req);
+  const refreshToken = getRefreshTokenFromCookie(req);
 
-    // Idempotent: nothing to revoke, but still clear any stale cookies.
-    if (!refreshToken) {
-      clearAuthCookies(res);
-      return res.status(204).send();
+  if (refreshToken) {
+    try {
+      await revokeSession(refreshToken);
+    } catch (err: any) {
+      console.error("revokeSession failed during logout:", err?.message ?? err);
     }
-
-    await revokeSession(refreshToken);
-    clearAuthCookies(res);
-    return res.status(204).send();
-  } catch (err: any) {
-    return sendError(res, err, "logoutFunction");
   }
+  
+  clearAuthCookies(res);
+  return res.status(204).send();
 }
 
 async function refreshFunction(req: Request, res: Response) {
@@ -67,8 +65,6 @@ async function refreshFunction(req: Request, res: Response) {
     console.log("Successfully refreshed.");
     return res.status(200).json({ message: "Refreshed successfully." });
   } catch (err: any) {
-    // Only wipe cookies when the token is *definitively* invalid. Transient
-    // failures (e.g. Redis down) shouldn't force re-login.
     const code = err?.code ?? err?.error;
     if (code === CODES.INVALID_REFRESH || code === CODES.INVALID_TOKEN) {
       clearAuthCookies(res);
@@ -79,10 +75,10 @@ async function refreshFunction(req: Request, res: Response) {
 
 async function getMeFunction(req: AuthedRequest, res: Response) {
   try {
-    // req.user is guaranteed by requireAuth (populated by global authMiddleware).
-    // In production, fetch fresh user data from the DB here instead of trusting
-    // the JWT payload (role / can_vote may have changed since token issuance).
-    return res.status(200).json({ user: req.user });
+    const data = await getUser({ user_id: req.user?.user_id as string });
+
+    // console.log("getMeFunction, data: ", data);
+    return res.status(200).json({ user: {...data, sid: req.user?.sid} });
   } catch (err: any) {
     return sendError(res, err, "getMeFunction");
   }

@@ -11,7 +11,7 @@ export interface AccessTokenPayload {
   user_id: string;
   sid: string;
   role: Role;
-  can_vote: boolean;
+  gender: "male" | "female";
 }
 
 export interface AuthedRequest extends Request {
@@ -22,7 +22,7 @@ export interface SessionData {
   sid: string;
   user_id: string;
   role: Role;
-  can_vote: boolean;
+  gender: "male" | "female";
   current_refresh_hash: string;
   created_at: number;
 }

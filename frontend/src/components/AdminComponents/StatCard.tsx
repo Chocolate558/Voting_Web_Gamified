@@ -1,6 +1,3 @@
-// src/components/StatCard.tsx
-// import type { LucideIcon } from "@heroicons/react/16/solid";
-
 interface Props {
   label: string;
   value: string;

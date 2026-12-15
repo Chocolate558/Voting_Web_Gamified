@@ -9,7 +9,6 @@ import Footer from "../../components/UserComponents/Footer";
 import ReactLenis from "lenis/react";
 import type { MouseEvent } from "react";
 import { useNavigate } from "react-router";
-import SpiderLilyField from "../../components/UserComponents/PixelFlower";
 
 // Redesign NavBar -> (1) Replace light/dark toggle with something else
 //                    (2) Change Menu items to appropriate ones
@@ -47,7 +46,6 @@ function LandingPage() {
           <Events />
         </main>
 
-        <SpiderLilyField />
         <Footer toVotingPage={toVotingPage} toGamePage={toGamePage}/>
       </div>
     </ReactLenis>

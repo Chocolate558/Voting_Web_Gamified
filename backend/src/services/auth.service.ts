@@ -65,6 +65,7 @@ async function createSession(
   return { accessToken, refreshToken };
 }
 
+// redis transaction to run multiple commands without race conditions
 const ROTATE_REFRESH_SCRIPT = `
 -- KEYS[1] = old refresh key
 -- KEYS[2] = new refresh key
@@ -152,14 +153,14 @@ async function rotateRefreshToken(
 
   const result = (await redisClient.eval(
     ROTATE_REFRESH_SCRIPT,
-    3,
-    refreshPrefix(oldHash),
-    refreshPrefix(newHash),
-    usedRefreshPrefix(oldHash),
-    oldHash,
-    newHash,
-    SESSION_PREFIX_BASE,
-    REFRESH_PREFIX_BASE
+    3,                          // count of redis keys passed into the script
+    refreshPrefix(oldHash),     // key no: 1
+    refreshPrefix(newHash),     // key no: 2
+    usedRefreshPrefix(oldHash), // key no: 3
+    oldHash,                    // additional non-key parameteres, available inside Lua
+    newHash,                    // ||
+    SESSION_PREFIX_BASE,        // ||
+    REFRESH_PREFIX_BASE         // ||
   )) as [number, string?, number?];
 
   const [status, sessionRaw, ttl] = result;
@@ -235,10 +236,6 @@ async function revokeSession(refreshToken: string): Promise<void> {
 }
 
 async function authenticate({ admission_id, password }: loginProps): Promise<{ user_id: string; role: Role; gender: "male" | "female" }> {
-  // 1. Find user in Supabase.
-  // 2. Verify password hash.
-  // 3. Check account status.
-  // 4. Retrieve current role and voting eligibility.
   const { data, error } = await supabase
     .from("voters")
     .select("voter_id, role, gender, passwordhash")
@@ -262,8 +259,6 @@ async function getUser({ user_id }: { user_id: string }) {
     .from("voters")
     .select("role, gender")
     .eq("voter_id", user_id);
-
-  console.log("data: ", data);
 
   if (error) throw new Error(error.message);
 

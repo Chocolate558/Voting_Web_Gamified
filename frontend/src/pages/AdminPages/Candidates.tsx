@@ -30,9 +30,9 @@ function matchesCandidateFilters(
     return false;
   }
 
-  const name = candidate.voters.name ?? "";
-  const candidateDept = candidate.voters.department ?? "";
-  const admissionId = candidate.voters.admission_id ?? "";
+  const name = candidate.name ?? "";
+  const candidateDept = candidate.department ?? "";
+  const admissionId = candidate.admission_id ?? "";
 
   if (dept !== "all" && candidateDept !== dept) return false;
 
@@ -66,7 +66,7 @@ export default function Candidates() {
   const existingAdmissionIds = useMemo(() => {
     const ids = new Set<string>();
     for (const c of candidates) {
-      if (c.voters.admission_id) ids.add(c.voters.admission_id);
+      if (c.admission_id) ids.add(c.admission_id);
     }
     return ids;
   }, [candidates]);
@@ -230,10 +230,15 @@ export default function Candidates() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {filteredCandidates.map((candidate) => {
-                  const candidateName = candidate.voters.name;
-                  const candidateDept = candidate.voters.department;
+                {(filteredCandidates ?? []).map((candidate) => {
+                  const candidateName = candidate.name;
+                  const candidateDept = candidate.department;
                   const voteTotal = votes[candidate.candidate_id] ?? 0;
+                  // const photoUrl = candidate.imagepath?.split("?v")[0] ?? null;
+
+                  // if (candidateName === 'Thaw Lote See') {
+                  //   console.log(photoUrl);
+                  // }
 
                   return (
                     <tr
@@ -252,7 +257,7 @@ export default function Candidates() {
                               {candidateName}
                             </p>
                             <p className="truncate text-xs text-slate-500">
-                              {candidate.voters.admission_id || "—"}
+                              {candidate.admission_id || "—"}
                             </p>
                           </div>
                         </div>
@@ -325,7 +330,7 @@ export default function Candidates() {
                 <p className="mt-1 text-sm text-slate-600">
                   Are you sure you want to remove{" "}
                   <span className="font-semibold text-slate-900">
-                    {candidateToDelete.voters.name}
+                    {candidateToDelete.name}
                   </span>{" "}
                   ({candidateToDelete.category})? This action cannot be undone.
                 </p>

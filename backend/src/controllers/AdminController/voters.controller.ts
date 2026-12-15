@@ -11,6 +11,8 @@ import {
   removeVoter,
   type VoterPayload,
 } from "../../services/AdminServices/voter.service";
+// too many validation fields
+
 
 /* ----- CONFIG ----- */
 const REQUIRED_COLUMNS = [
@@ -100,9 +102,6 @@ function validateFields(r: {
   return errs;
 }
 
-// ─── Types (additions) ───────────────────────────────────────────────────
-
-// ─── Types ────────────────────────────────────────────────────────────
 type VoterUpdateBody = Omit<VoterPayload, "password">;
 
 type ParseResult<T> =

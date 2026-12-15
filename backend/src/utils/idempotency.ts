@@ -3,7 +3,7 @@ import { createHash } from "crypto";
 import redisClient from "../config/redis.config";
 
 const LOCK_TTL_SECONDS = 30;
-const RESPONSE_TTL_SECONDS = 60 * 60 * 24; // 24h
+const RESPONSE_TTL_SECONDS = 60 * 60 * 24; // could be an hour
 const PREFIX = "idempotency:vote";
 
 export type IdempotencyResult<T> = {

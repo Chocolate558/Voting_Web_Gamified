@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 
 interface LilyConfig {
   id: number;
@@ -19,90 +19,109 @@ export interface SpiderLilyFieldProps {
   height?: number;
   /** Maximum sway angle in degrees */
   maxAngle?: number;
-  /** Radius in pixels within which cursor/touch pushes the flowers */
+  /** Falloff radius in px for the pointer "wind". Larger = more flowers react. */
   interactionRadius?: number;
+  /** Rendered width of one flower sprite in px */
+  flowerSize?: number;
 }
 
-// Pre-configured deterministic layout so SSR/hydration doesn't mismatch
-const DEFAULT_LILIES: LilyConfig[] = [
-  { id: 1, leftPercent: 8, scale: 0.85, phaseOffset: 0.0, zIndex: 1 },
-  { id: 2, leftPercent: 18, scale: 1.1, phaseOffset: 1.2, zIndex: 3 },
-  { id: 3, leftPercent: 29, scale: 0.75, phaseOffset: 2.4, zIndex: 1 },
-  { id: 4, leftPercent: 41, scale: 1.0, phaseOffset: 0.7, zIndex: 2 },
-  { id: 5, leftPercent: 53, scale: 1.2, phaseOffset: 1.9, zIndex: 3 },
-  { id: 6, leftPercent: 64, scale: 0.8, phaseOffset: 3.1, zIndex: 1 },
-  { id: 7, leftPercent: 76, scale: 1.05, phaseOffset: 1.5, zIndex: 2 },
-  { id: 8, leftPercent: 88, scale: 0.9, phaseOffset: 2.8, zIndex: 2 },
-];
+/* ------------------------------------------------------------------ */
+/*  Pixel-art sprite data                                              */
+/* ------------------------------------------------------------------ */
+
+const PIXEL_COLORS: Record<string, string> = {
+  '2': '#0077B6',
+  '3': '#0096C7',
+  '4': '#00B4D8',
+  '5': '#48CAE4',
+  '6': '#90E0EF',
+  '7': '#CAF0F8',
+  '8': '#E0FBFC',
+  's': '#1B4332', // stem shadow
+  'S': '#2D6A4F', // stem highlight
+  'g': '#2A9D8F', // receptacle
+};
 
 /**
- * 24x28 Pixel Art Blue Spider Lily SVG
- * Features backward-curling electric blue petals and long arching stamens
+ * 21x27 blue spider lily.
+ * Layout: 6 stamens fanning up with bright tips, 4 recurved petals,
+ * a small green receptacle, and a 3px stem.
  */
-const BlueSpiderLilySprite: React.FC<{ size: number }> = ({ size }) => (
-  <svg
-    width={size}
-    height={size * (28 / 24)}
-    viewBox="0 0 24 28"
-    shapeRendering="crispEdges"
-    style={{ imageRendering: 'pixelated', display: 'block' }}
-  >
-    {/* Long Arching Stamens (Ice Cyan / White tips) */}
-    {/* Left stamen */}
-    <rect x="4" y="3" width="1" height="1" fill="#E0FBFC" />
-    <rect x="5" y="4" width="1" height="2" fill="#90E0EF" />
-    <rect x="6" y="6" width="2" height="1" fill="#48CAE4" />
-    <rect x="8" y="7" width="2" height="1" fill="#00B4D8" />
-    {/* Center-left stamen */}
-    <rect x="8" y="1" width="1" height="1" fill="#E0FBFC" />
-    <rect x="9" y="2" width="1" height="3" fill="#90E0EF" />
-    <rect x="10" y="5" width="1" height="3" fill="#48CAE4" />
-    {/* Center-right stamen */}
-    <rect x="15" y="1" width="1" height="1" fill="#E0FBFC" />
-    <rect x="14" y="2" width="1" height="3" fill="#90E0EF" />
-    <rect x="13" y="5" width="1" height="3" fill="#48CAE4" />
-    {/* Right stamen */}
-    <rect x="19" y="3" width="1" height="1" fill="#E0FBFC" />
-    <rect x="18" y="4" width="1" height="2" fill="#90E0EF" />
-    <rect x="16" y="6" width="2" height="1" fill="#48CAE4" />
-    <rect x="14" y="7" width="2" height="1" fill="#00B4D8" />
+const SPRITE_ROWS: string[] = [
+  '....8...8...8...8....', // stamen tips
+  '....7...7...7...7....',
+  '.....6..6...6..6.....',
+  '.8...6...6.6...6...8.', // outer stamen tips
+  '.7....6..6.6..6....7.',
+  '..6...6..6.6..6...6..',
+  '...5...5.5.5.5...5...',
+  '....5..5.5.5.5..5....',
+  '.....5..55.55..5.....',
+  '......4.44.44.4......',
+  '.......4.444.4.......', // stamens converging
+  '.2......33333......2.', // petal tips (left / right)
+  '..222....333....222..',
+  '.....333.444.333.....', // petal bases + flower core
+  '........3ggg3........', // receptacle
+  '........2sSs2........', // petals meet stem
+  '.......2.sSs.2.......',
+  '......2..sSs..2......',
+  '.....2...sSs...2.....',
+  '....2....sSs....2....', // drooping petal tips
+  '.........sSs.........',
+  '.........sSs.........',
+  '.........sSs.........',
+  '.........sSs.........',
+  '.........sSs.........',
+  '.........sSs.........',
+  '.........sSs.........',
+];
 
-    {/* Curling Spider Lily Petals (Deep Sapphire -> Electric Blue -> Cyan) */}
-    {/* Upper flaring petals */}
-    <rect x="5" y="7" width="3" height="1" fill="#0096C7" />
-    <rect x="4" y="8" width="2" height="1" fill="#48CAE4" />
-    <rect x="16" y="7" width="3" height="1" fill="#0096C7" />
-    <rect x="18" y="8" width="2" height="1" fill="#48CAE4" />
+const SPRITE_WIDTH = 21;
+const SPRITE_HEIGHT = 27;
 
-    {/* Mid-arching petals */}
-    <rect x="7" y="8" width="10" height="2" fill="#0077B6" />
-    <rect x="3" y="10" width="5" height="1" fill="#0096C7" />
-    <rect x="2" y="11" width="2" height="2" fill="#48CAE4" />
-    <rect x="16" y="10" width="5" height="1" fill="#0096C7" />
-    <rect x="20" y="11" width="2" height="2" fill="#48CAE4" />
+const BlueSpiderLilySprite: React.FC<{ size: number }> = React.memo(({ size }) => {
+  const pixelHeight = size * (SPRITE_HEIGHT / SPRITE_WIDTH);
 
-    {/* Lower drooping curling petals */}
-    <rect x="8" y="10" width="8" height="2" fill="#023E8A" />
-    <rect x="5" y="12" width="4" height="1" fill="#0077B6" />
-    <rect x="4" y="13" width="2" height="2" fill="#00B4D8" />
-    <rect x="15" y="12" width="4" height="1" fill="#0077B6" />
-    <rect x="18" y="13" width="2" height="2" fill="#00B4D8" />
+  return (
+    <svg
+      width={size}
+      height={pixelHeight}
+      viewBox={`0 0 ${SPRITE_WIDTH} ${SPRITE_HEIGHT}`}
+      shapeRendering="crispEdges"
+      style={{ imageRendering: 'pixelated', display: 'block' }}
+    >
+      {SPRITE_ROWS.map((row, y) =>
+        row.split('').map((ch, x) => {
+          const color = PIXEL_COLORS[ch];
+          if (!color) return null;
+          return (
+            <rect
+              key={`${x}-${y}`}
+              x={x}
+              y={y}
+              width={1}
+              height={1}
+              fill={color}
+            />
+          );
+        })
+      )}
+    </svg>
+  );
+});
+BlueSpiderLilySprite.displayName = 'BlueSpiderLilySprite';
 
-    {/* Center Flower Core / Receptacle */}
-    <rect x="10" y="9" width="4" height="3" fill="#48CAE4" />
-    <rect x="11" y="12" width="2" height="2" fill="#2A9D8F" />
-
-    {/* Slender Green Stem */}
-    <rect x="11" y="14" width="2" height="14" fill="#1B4332" />
-    <rect x="11" y="14" width="1" height="14" fill="#2D6A4F" />
-  </svg>
-);
+/* ------------------------------------------------------------------ */
+/*  Field component                                                    */
+/* ------------------------------------------------------------------ */
 
 export default function SpiderLilyField({
-  count = 8,
+  count = 16,
   height = 180,
   maxAngle = 28,
-  interactionRadius = 220,
+  interactionRadius = 900,
+  flowerSize = 48,
 }: SpiderLilyFieldProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const flowerRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -113,26 +132,22 @@ export default function SpiderLilyField({
     active: false,
   });
 
-  // Slice or repeat default layout based on requested count
-  const lilies: LilyConfig[] = Array.from({ length: count }, (_, idx) => {
-    const base = DEFAULT_LILIES[idx % DEFAULT_LILIES.length];
-    return {
-      ...base,
+  const lilies = useMemo<LilyConfig[]>(() => {
+    return Array.from({ length: count }, (_, idx) => ({
       id: idx,
-      leftPercent: ((idx + 0.5) / count) * 92 + 4, // Evenly spread with slight padding
-    };
-  });
+      leftPercent: ((idx + 0.5) / count) * 92 + 4,
+      scale: 0.8 + (idx % 3) * 0.1,
+      phaseOffset: idx * 0.8,
+      zIndex: 1 + (idx % 3),
+    }));
+  }, [count]);
 
   useEffect(() => {
     currentAnglesRef.current = new Array(lilies.length).fill(0);
     let animationFrameId: number;
 
     const updatePointer = (e: PointerEvent): void => {
-      pointerPosRef.current = {
-        x: e.clientX,
-        y: e.clientY,
-        active: true,
-      };
+      pointerPosRef.current = { x: e.clientX, y: e.clientY, active: true };
     };
 
     const clearPointer = (): void => {
@@ -140,6 +155,14 @@ export default function SpiderLilyField({
     };
 
     const animate = (time: number): void => {
+      const containerEl = containerRef.current;
+      if (!containerEl) {
+        animationFrameId = requestAnimationFrame(animate);
+        return;
+      }
+
+      // One layout read per frame instead of one per flower.
+      const containerRect = containerEl.getBoundingClientRect();
       const pointer = pointerPosRef.current;
 
       lilies.forEach((lily, index) => {
@@ -147,28 +170,28 @@ export default function SpiderLilyField({
         if (!el) return;
 
         // 1. Gentle staggered wind wave across the field
-        const windWave: number =
+        const windWave =
           Math.sin(time / 700 + lily.phaseOffset) * 4 +
           Math.cos(time / 1100 + lily.phaseOffset * 0.5) * 2;
 
-        // 2. Proximity push from cursor / mobile touch
+        // 2. Global "wind" from the pointer — wide falloff so every flower
+        //    in the field leans, not just the ones near the cursor.
         let interactionAngle = 0;
         if (pointer.active) {
-          const rect = el.getBoundingClientRect();
-          const flowerCenterX = rect.left + rect.width / 2;
-          const flowerCenterY = rect.top + rect.height / 2;
+          const pointerX = pointer.x - containerRect.left;
+          const pointerY = pointer.y - containerRect.top;
 
-          const dx = flowerCenterX - pointer.x;
-          const dy = flowerCenterY - pointer.y;
-          const distance = Math.hypot(dx, dy);
+          const flowerX = (lily.leftPercent / 100) * containerRect.width;
+          const flowerY = containerRect.height * 0.7;
 
-          if (distance < interactionRadius) {
-            // Smooth falloff: stronger push the closer the pointer is
-            const strength = 1 - distance / interactionRadius;
-            // Push away from the finger/cursor like brushing through flowers
-            const direction = dx >= 0 ? 1 : -1;
-            interactionAngle = direction * strength * maxAngle;
-          }
+          const dx = flowerX - pointerX;
+          const dy = flowerY - pointerY;
+          const dist = Math.hypot(dx, dy);
+
+          // Smooth falloff that never hits zero -> whole field responds.
+          const strength = 1 / (1 + dist / interactionRadius);
+          const direction = dx >= 0 ? 1 : -1;
+          interactionAngle = direction * strength * maxAngle;
         }
 
         const targetAngle = windWave + interactionAngle;
@@ -198,7 +221,7 @@ export default function SpiderLilyField({
       window.removeEventListener('pointercancel', clearPointer);
       cancelAnimationFrame(animationFrameId);
     };
-  }, [lilies.length, maxAngle, interactionRadius]);
+  }, [lilies, maxAngle, interactionRadius]);
 
   return (
     <div
@@ -228,7 +251,7 @@ export default function SpiderLilyField({
             willChange: 'transform',
           }}
         >
-          <BlueSpiderLilySprite size={96} />
+          <BlueSpiderLilySprite size={flowerSize} />
         </div>
       ))}
     </div>

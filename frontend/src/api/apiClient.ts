@@ -25,7 +25,7 @@ async function normalize(err: unknown): Promise<ApiError> {
   if (axios.isAxiosError(err)) {
     const e = err as AxiosError;
 
-    if (e.code === "ECONNABORTED" || !e.response) {
+    if (e.code === "ECONNABORTED" || e.code === "ETIMEDOUT" || !e.response) {
       return new ApiError(0, "Network error. Check your connection and try again.");
     }
 

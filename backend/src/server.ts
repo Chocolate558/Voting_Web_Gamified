@@ -9,6 +9,7 @@ import { authMiddleware, requireAuth } from "./middlewares/auth.middleware";
 import { requireAdminAccess } from "./middlewares/admin.middleware";
 import candidateRouter from "./routes/candidate.route";
 import supabase from "./config/supabase.config";
+import { fetchCandidatesForVoters } from "./services/candidate.service";
 
 const app = express();
 
@@ -62,25 +63,6 @@ app.use(express.json({ limit: "10kb" }));
 app.use(cookieParser());
 
 app.get("/", async (_req: Request, res: Response) => {
-  // await createVoterRecord({
-  //   name: "Bo Lote See",
-  //   password: "12345678",
-  //   year: "3",
-  //   semester: "1",
-  //   rollnum: "1",
-  //   gender: "female",
-  //   role: "admin",
-  //   admission_id: "24/696969",
-  //   department: "CEIT",
-  // });
-
-  const { error } = await supabase.rpc("cast_vote", {
-    p_voter_id: "dc2871a5-84d9-4c62-b86f-a5a1dbfeb5d7",
-    p_candidate_id: "60d82eda-5deb-4978-b731-f7ac98e59214",
-  });
-
-  console.log("error: ", error);
-
   return res.status(200).json({ message: "Server is working." });
 });
 

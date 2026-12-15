@@ -22,7 +22,7 @@ export function ProtectedRoute({ to, children }: { to: 'votingPage' | 'adminPage
   if (to == "adminPage" && user?.role != "admin") {
     return (
       <Navigate
-        to="/unauthorizedPage"
+        to="/notauthorized"
       />
     )
   }

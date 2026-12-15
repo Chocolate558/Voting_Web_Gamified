@@ -84,13 +84,13 @@ function CandidateCategoryTable({
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2.5">
-                        <Avatar name={c.voters.name || ""} photoUrl={c.imagepath} size="sm" />
+                        <Avatar name={c.name || ""} photoUrl={c.imagepath} size="sm" />
                         <div className="min-w-0">
                           <p className="truncate text-sm font-semibold text-slate-900">
-                            {c.voters.name}
+                            {c.name}
                           </p>
                           <p className="truncate text-xs text-slate-500">
-                            {c.voters.department}
+                            {c.department}
                           </p>
                         </div>
                       </div>

@@ -12,7 +12,7 @@ import { DEPARTMENTS } from "../../lib/utils";
 import Avatar from "./Avatar";
 
 interface EditCandidateModalProps {
-  candidate: Candidate & { photo_url?: string | null };
+  candidate: Candidate;
   onClose: () => void;
   onSaved: () => void;
 }
@@ -25,12 +25,12 @@ export default function EditCandidateModal({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const updateMutation = useUpdateCandidate();
 
-  const [name, setName] = useState<string>(candidate.voters.name ?? "");
+  const [name, setName] = useState<string>(candidate.name ?? "");
   const [admissionId, setAdmissionId] = useState<string>(
-    candidate.voters.admission_id ?? ""
+    candidate.admission_id ?? ""
   );
   const [department, setDepartment] = useState<string>(
-    candidate.voters.department ?? ""
+    candidate.department ?? ""
   );
   const [description, setDescription] = useState<string>(
     candidate.description ?? ""
@@ -39,19 +39,19 @@ export default function EditCandidateModal({
   // Photo state
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string>(
-    candidate.photo_url ?? ""
+    candidate.imagepath ?? ""
   );
   const [removeExistingPhoto, setRemoveExistingPhoto] = useState(false);
 
   const [validationError, setValidationError] = useState<string | null>(null);
 
   useEffect(() => {
-    setName(candidate.voters.name ?? "");
-    setAdmissionId(candidate.voters.admission_id ?? "");
-    setDepartment(candidate.voters.department ?? "");
+    setName(candidate.name ?? "");
+    setAdmissionId(candidate.admission_id ?? "");
+    setDepartment(candidate.department ?? "");
     setDescription(candidate.description ?? "");
     setPhotoFile(null);
-    setPhotoPreview(candidate.photo_url ?? "");
+    setPhotoPreview(candidate.imagepath ?? "");
     setRemoveExistingPhoto(false);
     setValidationError(null);
     updateMutation.reset();
@@ -188,7 +188,7 @@ export default function EditCandidateModal({
             </label>
             <div className="flex items-center gap-4 rounded-xl border border-slate-200 bg-slate-50/60 p-3">
               <Avatar
-                name={candidate.voters.name}
+                name={candidate.name}
                 photoUrl={photoPreview}
                 size="lg"
               />

@@ -11,6 +11,7 @@ import Dashboard from "./pages/AdminPages/Dashboard";
 import Candidates from "./pages/AdminPages/Candidates";
 import Voters from "./pages/AdminPages/Voters";
 import Results from "./pages/AdminPages/Results";
+import NotAuthorized from "./NotAuthorized";
 
 
 function App() {
@@ -45,7 +46,8 @@ function App() {
         <Route path="results" element={<Results />} />
         <Route path="*" element={<Navigate to="/admin" replace />} />
       </Route>
-
+      
+      <Route path="notauthorized" element={<NotAuthorized />}/>
       <Route path="*" element={<NotFound />} />
     </Routes>
   );

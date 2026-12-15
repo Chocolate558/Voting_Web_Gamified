@@ -76,11 +76,9 @@ export interface Candidate  {
   description: string;
   imagepath: string;
   num: number;
-  voters: {
-    name: string;
-    admission_id: string;
-    department: string;
-  };
+  name: string;
+  admission_id: string;
+  department: string;
 };
 
 export type CandidatePosition = 'king' | 'queen';

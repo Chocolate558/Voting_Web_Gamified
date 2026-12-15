@@ -1,59 +1,78 @@
+import redisClient from "../config/redis.config";
 import supabase from "../config/supabase.config";
 
 async function fetchCandidates() {
   const { data, error } = await supabase
-    .from("candidates")
-    .select(`
-      candidate_id,
-      category,
-      description,
-      imagepath,
-      num,
-      voters (
-        name,
-        admission_id,
-        department
-      )
-    `);
+  .from("candidates")
+  .select(`
+    candidate_id,
+    category,
+    description,
+    imagepath,
+    num,
+    voters (
+      name,
+      admission_id,
+      department
+    )
+  `);
+
+  if (error) throw new Error(error.message);
+
+  return (data ?? []).map((row) => {
+    const voter = Array.isArray(row.voters) ? row.voters[0] : row.voters;
+    const { voters, ...candidateFields } = row;
+
+    return {
+      ...candidateFields,
+      name: voter?.name ?? null,
+      admission_id: voter?.admission_id ?? null,
+      department: voter?.department ?? null,
+    };
+  });
+}
+
+// transaction
+async function fetchCandidatesForVoters(user_id: string) {
+  const { data, error } = await supabase.rpc("get_candidates_for_voter", {
+    p_voter_id: user_id
+  });
 
   if (error) throw new Error(error.message);
 
   return data;
-}
+  // const { data: voterData, error: voterError } = await supabase
+  //   .from("voters")
+  //   .select("role, gender")
+  //   .eq("voter_id", user_id)
+  //   .maybeSingle();
 
-async function fetchCandidatesForVoters(user_id: string) {
-  const { data: voterData, error: voterError } = await supabase
-    .from("voters")
-    .select("role, gender")
-    .eq("voter_id", user_id)
-    .maybeSingle();
+  // if (voterError) throw new Error(voterError.message);
 
-  if (voterError) throw new Error(voterError.message);
+  // let query = supabase
+  //   .from("candidates")
+  //   .select(`
+  //     candidate_id,
+  //     category,
+  //     description,
+  //     imagepath,
+  //     num,
+  //     voters (
+  //       name,
+  //       admission_id,
+  //       department
+  //     )
+  //   `);
 
-  let query = supabase
-    .from("candidates")
-    .select(`
-      candidate_id,
-      category,
-      description,
-      imagepath,
-      num,
-      voters (
-        name,
-        admission_id,
-        department
-      )
-    `);
+  // if (voterData?.role !== "teacher") {
+  //   query = query.eq("category", voterData?.gender === "male" ? "queen" : "king");
+  // }
 
-  if (voterData?.role !== "teacher") {
-    query = query.eq("category", voterData?.gender === "male" ? "queen" : "king");
-  }
+  // const { data: candidateData, error: candidateError } = await query;
 
-  const { data: candidateData, error: candidateError } = await query;
+  // if (candidateError) throw new Error(candidateError.message);
 
-  if (candidateError) throw new Error(candidateError.message);
-
-  return candidateData;
+  // return candidateData;
 }
 
 
@@ -84,24 +103,19 @@ async function deleteCandidate(candidate_id: string) {
     .eq("candidate_id", candidate_id);
 
   if (error) throw new Error(error.message);
+
+  await redisClient.del("candidates:all");
 }
 
+// transaction
 async function insertCandidate(voter_id: string) {
-  const { data, error: voterError } = await supabase
-    .from("voters")
-    .select("gender")
-    .eq("voter_id", voter_id)
-    .maybeSingle();
+  const { error } = await supabase.rpc("insert_candidate", {
+    p_voter_id: voter_id
+  });
 
-  if (voterError) throw new Error(voterError.message);
+  if (error) throw new Error(error.message);
 
-  if (!data) throw new Error("Invalid candidate");
-
-  const { error: candidateError } = await supabase
-    .from("candidates")
-    .insert({ student_id: voter_id, category: data.gender == "male" ? "king" : "queen" });
-
-  if (candidateError) throw new Error(candidateError.message);
+  await redisClient.del("candidates:all");
 }
 
 interface CandidateUpdate {
@@ -109,28 +123,40 @@ interface CandidateUpdate {
   admission_id: string;
   department: string;
   description: string;
-  photo_url: string;
   candidate_id: string;
 }
 
-async function updateCandidate({ name, admission_id, department, description, photo_url, candidate_id }: CandidateUpdate) {
-  const { data, error: candidateError } = await supabase
-    .from("candidates")
-    .update({ description, imagepath: photo_url })
-    .select("student_id")
-    .eq("candidate_id", candidate_id)
-    .maybeSingle();
+// transaction
+async function updateCandidate({ name, admission_id, department, description, candidate_id }: CandidateUpdate) {
+  const { error } = await supabase.rpc("update_candidate", {
+    p_candidate_id: candidate_id,
+    p_name: name,
+    p_admission_id: admission_id,
+    p_department: department,
+    p_description: description
+  });
+  if (error) throw new Error(error.message);
 
-  if (candidateError) throw new Error(candidateError.message);
+  await redisClient.del("candidates:all");
+  
+  // const { data, error: candidateError } = await supabase
+  //   .from("candidates")
+  //   .update({ description, imagepath: photo_url })
+  //   .select("student_id")
+  //   .eq("candidate_id", candidate_id)
+  //   .maybeSingle();
 
-  const { error: voterError } = await supabase
-    .from("voters")
-    .update({ name, admission_id, department })
-    .eq("voter_id", data?.student_id);
+  // if (candidateError) throw new Error(candidateError.message);
 
-  if (voterError) throw new Error(voterError.message);
+  // const { error: voterError } = await supabase
+  //   .from("voters")
+  //   .update({ name, admission_id, department })
+  //   .eq("voter_id", data?.student_id);
+
+  // if (voterError) throw new Error(voterError.message);
 }
 
+// transaction
 async function uploadCandidatePhoto(candidate_id: string, file: Express.Multer.File) {
   const { data: existing, error: fetchError } = await supabase
     .from("candidates")
@@ -157,16 +183,19 @@ async function uploadCandidatePhoto(candidate_id: string, file: Express.Multer.F
     .getPublicUrl(objectPath);
 
   const baseUrl = urlData.publicUrl;
-  // const photoUrl = `${baseUrl}?v=${Date.now()}`;
+  const photoUrl = `${baseUrl}?v=${Date.now()}`;
 
   const { data: updated, error: updateError } = await supabase
     .from("candidates")
-    .update({ imagepath: baseUrl })
+    .update({ imagepath: photoUrl })
     .eq("candidate_id", candidate_id)
     .select()
     .single();
   
   if (updateError) throw new Error(`Failed to update candidate: ${updateError.message}`);
+  console.log("Image uploaded successfully");
+
+  await redisClient.del("candidates:all");
 }
 
 export {

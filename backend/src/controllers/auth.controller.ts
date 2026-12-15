@@ -23,8 +23,8 @@ async function loginFunction(req: Request, res: Response) {
       throw serviceError(CODES.INVALID_CREDENTIALS);
     }
 
-    const { user_id, role, has_voted, gender } = await authenticate({ admission_id, password });
-    const { accessToken, refreshToken } = await createSession(user_id, role, has_voted, gender);
+    const { user_id, role, gender } = await authenticate({ admission_id, password });
+    const { accessToken, refreshToken } = await createSession(user_id, role, gender);
 
     setAuthCookies(res, accessToken, refreshToken);
     return res.status(200).json({ message: "User logged in successfully." });
@@ -44,7 +44,7 @@ async function logoutFunction(req: Request, res: Response) {
       console.error("revokeSession failed during logout:", err?.message ?? err);
     }
   }
-  
+
   clearAuthCookies(res);
   return res.status(204).send();
 }
@@ -77,7 +77,7 @@ async function getMeFunction(req: AuthedRequest, res: Response) {
   try {
     const data = await getUser({ user_id: req.user?.user_id as string });
 
-    // console.log("getMeFunction, data: ", data);
+    console.log("getMeFunction, data: ", data);
     return res.status(200).json({ user: {...data, sid: req.user?.sid} });
   } catch (err: any) {
     return sendError(res, err, "getMeFunction");

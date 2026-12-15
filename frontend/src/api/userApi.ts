@@ -6,6 +6,10 @@ export interface MyVotes {
   candidate_id: string | null;
 }
 
+export interface Candidate {
+  
+}
+
 export const userApi = {
   async getCandidates() {
     const res = await apiClient.get("/api/candidates");

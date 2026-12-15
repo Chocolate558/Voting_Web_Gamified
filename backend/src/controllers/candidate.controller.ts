@@ -10,6 +10,7 @@ import {
   fetchCandidatesForVoters
 } from "../services/candidate.service";
 import { sendError } from "../utils/errorHandling";
+import { getCachedWithStampedeProtection } from "../cache/cache";
 
 const DEPARTMENTS = [
   "C", "Mech", "EP", "EC", "CEIT", "McE", "ChE",
@@ -31,7 +32,11 @@ async function listCandidatesHandlerForVoters(req: AuthedRequest, res: Response)
       return res.status(400).json({ message: "User id required" });
     }
 
-    const data = await fetchCandidatesForVoters(req.user?.user_id);
+    const data = await getCachedWithStampedeProtection(
+      'candidates:all',
+      () => fetchCandidatesForVoters(req.user!.user_id),
+      60
+    );
     return res.status(200).json({ data });
   } catch (error: any) {
     return sendError(res, error, "listCandidatesHandler");
@@ -78,7 +83,7 @@ async function updateCandidateHandler(req: AuthedRequest, res: Response) {
       return res.status(400).json({ message: "Missing candidate id" });
     }
 
-    const { name, admission_id, department, description, photo_url } = req.body;
+    const { name, admission_id, department, description } = req.body;
 
     if (typeof name !== "string" || name.trim() === "") {
       return res.status(400).json({ message: "Name can not be empty." });
@@ -92,7 +97,7 @@ async function updateCandidateHandler(req: AuthedRequest, res: Response) {
       return res.status(400).json({ message: "Invalid department" });
     }
 
-    await updateCandidate({ name, admission_id, department, description, photo_url, candidate_id });
+    await updateCandidate({ name, admission_id, department, description, candidate_id });
 
     return res.status(200).json({ message: "Updated candidate info successfully." });
   } catch (error: any) {

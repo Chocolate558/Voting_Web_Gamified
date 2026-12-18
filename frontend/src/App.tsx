@@ -5,7 +5,6 @@ import NotFound from "./NotFound";
 import { ProtectedRoute } from "./components/auth/ProtectedRoute";
 import { RedirectedRoute } from "./components/auth/RedirectRoute";
 import LoginPage from "./pages/SharedPages/Login";
-
 import AdminLayout from "./pages/AdminPages/AdminLayout";
 import Dashboard from "./pages/AdminPages/Dashboard";
 import Candidates from "./pages/AdminPages/Candidates";

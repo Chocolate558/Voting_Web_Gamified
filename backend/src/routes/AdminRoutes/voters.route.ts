@@ -43,7 +43,7 @@ voterRouter.post("/import", handleUpload, importVotersHandler);
 voterRouter.get("/", listVotersHandler);
 voterRouter.post("/", createVoterHandler);
 voterRouter.patch("/:id", updateVoterHandler); 
-voterRouter.delete("/", deleteAllVotersHandler);
+// voterRouter.delete("/", deleteAllVotersHandler);
 voterRouter.delete("/:id", deleteVoterHandler);
 
 export default voterRouter;

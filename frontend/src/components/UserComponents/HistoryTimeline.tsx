@@ -75,22 +75,22 @@ export default function HistoryTimeline() {
     offset: ['start start', 'end end'],
   });
 
-  // Tracks when the last card starts leaving the top of the viewport
+  // Tracks when the last card enters/leaves the top of the viewport
   const { scrollYProgress: lastCardExitProgress } = useScroll({
     target: lastCardWrapper,
     offset: ['start start', 'end start'],
   });
 
-  // Fades out quickly right as the user scrolls a little past the last card
-  // const headingOpacity = useTransform(lastCardExitProgress, [0.0, 0.2], [1, 0]);
-  const headingY = useTransform(lastCardExitProgress, [0.0, 0.2], [0, -16]);
+  // Hide the heading quickly as the last card scrolls past,
+  // and keep it hidden when scrolling up until the cards are back in view
+  const headingOpacity = useTransform(lastCardExitProgress, [0.0, 0.15], [1, 0]);
+  const headingY = useTransform(lastCardExitProgress, [0.0, 0.15], [0, -16]);
 
   return (
     <section ref={container} className="mb-[15vh] sm:mb-[20vh] px-4 sm:px-6">
       <motion.div
-        // style={{ opacity: headingOpacity, y: headingY }}
-        style={{ y: headingY }}
-        className="sticky top-12 z-20 mx-auto max-w-2xl py-2 sm:py-3 text-center pointer-events-none"
+        style={{ opacity: headingOpacity, y: headingY }}
+        className="sticky top-12 z-20 mx-auto max-w-2xl py-2 sm:py-3 text-center pointer-events-none will-change-[opacity,transform]"
       >
         <span className="inline-block rounded-md border-2 border-slate-900 bg-white px-2.5 py-0.5 font-pixel text-[10px] sm:text-xs uppercase tracking-widest text-blue-600 shadow-[2px_2px_0px_#0f172a] dark:border-slate-700 dark:bg-slate-800 dark:text-blue-400 dark:shadow-[2px_2px_0px_#020617]">
           1920 — Present • Chronicle

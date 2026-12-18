@@ -15,7 +15,7 @@ export default function ScrollReveal({ children, delay = 0, className = '' }: Pr
       className={className}
       initial={shouldReduceMotion ? {} : { opacity: 0, y: 24 }}
       whileInView={shouldReduceMotion ? {} : { opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-80px' }}
+      viewport={{ once: false, margin: '-80px' }}
       transition={{ duration: 0.5, delay, ease: [0.25, 0.1, 0.25, 1] }}
     >
       {children}

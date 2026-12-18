@@ -10,6 +10,7 @@ import { requireAdminAccess } from "./middlewares/admin.middleware";
 import candidateRouter from "./routes/candidate.route";
 import supabase from "./config/supabase.config";
 import { fetchCandidatesForVoters } from "./services/candidate.service";
+import { castVote } from "./services/vote.service";
 
 const app = express();
 
@@ -63,6 +64,11 @@ app.use(express.json({ limit: "10kb" }));
 app.use(cookieParser());
 
 app.get("/", async (_req: Request, res: Response) => {
+  await castVote(
+    "fe9d10a3-e122-45e8-85ea-418a84eff08e",
+    "126fbdfe-b2ab-4696-835c-0aecb24fb923"
+  );
+
   return res.status(200).json({ message: "Server is working." });
 });
 

@@ -234,10 +234,10 @@ export default function VotingPage() {
 
   /* ------------------------------ render ---------------------------- */
   return (
-    <section className="relative max-h-screen w-screen pb-10">
+    <section className="relative max-h-screen w-screen pb-10 overflow-x-clip">
       <Navbar isLogin={false} />
 
-      <main className="mx-auto w-full max-w-4xl px-4">
+      <main className="mx-auto w-full max-w-4xl px-4 flex flex-col">
         {/* ------------------------- loading ------------------------- */}
         {loading && (
           <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4">
@@ -360,7 +360,7 @@ export default function VotingPage() {
 
             {/* carousel */}
             <div ref={setStageEl} className="relative -mt-3">
-              <div className="relative overflow-hidden py-4">
+              <div className="relative py-4 mask-[linear-gradient(to_right,transparent,black_12%,black_88%,transparent)] [-webkit-mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]">
                 <div
                   aria-hidden
                   className="invisible mx-auto"

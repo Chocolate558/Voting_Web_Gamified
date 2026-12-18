@@ -1,570 +1,1066 @@
-import {
-  Fragment,
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from 'react';
+// import React, { useRef, useState, useEffect } from "react";
+// import {
+//   motion,
+//   useScroll,
+//   useSpring,
+//   useTransform,
+//   useMotionValueEvent,
+//   type MotionValue,
+// } from "framer-motion";
+// import ScrollReveal from "./ScrollReveal";
+
+// interface EventMilestone {
+//   id: string;
+//   titleLine1: string;
+//   titleLine2: string;
+//   description: string;
+//   date: string;
+//   tag: string;
+//   /** Scroll progress [0..1] where the icon should pop in */
+//   progressAt: number;
+//   badgeType: "bulb" | "cube" | "browser" | "ticket" | "star";
+//   desktop: {
+//     x: string;
+//     y: number;
+//     calloutRotate: number;
+//     calloutOffsetX: number;
+//     calloutOffsetY: number;
+//   };
+//   mobile: {
+//     x: string;
+//     y: number;
+//   };
+// }
+
+// const EVENTS: EventMilestone[] = [
+//   {
+//     id: "fresher-welcome",
+//     titleLine1: "FRESHER",
+//     titleLine2: "WELCOME",
+//     description:
+//       "Kick off the academic year with games, performances, and a hall full of new faces.",
+//     date: "JAN",
+//     tag: "Flagship",
+//     progressAt: 0.06,
+//     badgeType: "bulb",
+//     desktop: {
+//       x: "69%",
+//       y: 340,
+//       calloutRotate: -3,
+//       calloutOffsetX: -245,
+//       calloutOffsetY: 46,
+//     },
+//     mobile: { x: "54%", y: 340 },
+//   },
+//   {
+//     id: "tech-talks",
+//     titleLine1: "TECH",
+//     titleLine2: "TALKS",
+//     description:
+//       "Senior students and alumni share what the tech industry really looks like.",
+//     date: "MAR",
+//     tag: "Talks",
+//     progressAt: 0.24,
+//     badgeType: "browser",
+//     desktop: {
+//       x: "32%",
+//       y: 600,
+//       calloutRotate: 2.5,
+//       calloutOffsetX: 155,
+//       calloutOffsetY: 44,
+//     },
+//     mobile: { x: "42%", y: 600 },
+//   },
+//   {
+//     id: "code-sprint",
+//     titleLine1: "CODE",
+//     titleLine2: "SPRINT",
+//     description:
+//       "A one-day hackathon — form a team, ship something, win prizes.",
+//     date: "JUN",
+//     tag: "Hackathon",
+//     progressAt: 0.42,
+//     badgeType: "cube",
+//     desktop: {
+//       x: "68%",
+//       y: 800,
+//       calloutRotate: -2,
+//       calloutOffsetX: -245,
+//       calloutOffsetY: 46,
+//     },
+//     mobile: { x: "58%", y: 800 },
+//   },
+//   {
+//     id: "club-fair",
+//     titleLine1: "CLUB",
+//     titleLine2: "FAIR",
+//     description: "Meet every CEIT club under one roof and find your people.",
+//     date: "SEP",
+//     tag: "Community",
+//     progressAt: 0.62,
+//     badgeType: "ticket",
+//     desktop: {
+//       x: "31%",
+//       y: 1030,
+//       calloutRotate: 2.5,
+//       calloutOffsetX: 155,
+//       calloutOffsetY: 44,
+//     },
+//     mobile: { x: "40%", y: 1030 },
+//   },
+//   {
+//     id: "farewell-night",
+//     titleLine1: "FAREWELL",
+//     titleLine2: "NIGHT",
+//     description: "Send off our graduating seniors with a night to remember.",
+//     date: "DEC",
+//     tag: "Farewell",
+//     progressAt: 0.78,
+//     badgeType: "star",
+//     desktop: {
+//       x: "59%",
+//       y: 1170,
+//       calloutRotate: -2,
+//       calloutOffsetX: -170,
+//       calloutOffsetY: 44,
+//     },
+//     mobile: { x: "56%", y: 1170 },
+//   },
+// ];
+
+// // Desktop path (1440 x 1260) — starts at right portal, ends at left portal
+// const DESKTOP_PATH =
+//   "M 1416 120 " +
+//   "C 1270 155, 1135 225, 1015 330 " +
+//   "C 940 400, 995 495, 1065 460 " +
+//   "C 1125 430, 1085 350, 975 345 " +
+//   "C 780 340, 520 460, 460 600 " +
+//   "C 410 720, 840 700, 980 800 " +
+//   "C 1090 880, 520 920, 446 1030 " +
+//   "C 380 1125, 220 1170, 24 1170";
+
+// // Mobile path (430 x 1260) — starts at right portal, ends at left portal
+// const MOBILE_PATH =
+//   "M 414 140 " +
+//   "C 245 190, 90 250, 110 340 " +
+//   "C 130 430, 325 490, 310 600 " +
+//   "C 295 700, 105 720, 120 800 " +
+//   "C 135 880, 330 930, 310 1030 " +
+//   "C 290 1120, 140 1165, 16 1170";
+
+// function Portal({
+//   cx,
+//   cy,
+//   side,
+//   active,
+// }: {
+//   cx: number;
+//   cy: number;
+//   side: "right" | "left";
+//   active?: boolean;
+// }) {
+//   return (
+//     <motion.g
+//       initial={false}
+//       animate={{ scale: active ? 1.08 : 1 }}
+//       transition={{ duration: 0.3, ease: "easeOut" }}
+//       style={{ transformOrigin: `${cx}px ${cy}px` }}
+//     >
+//       <ellipse
+//         cx={cx}
+//         cy={cy}
+//         rx={18}
+//         ry={36}
+//         fill="#FBF4EE"
+//         stroke="#141414"
+//         strokeWidth={3.5}
+//       />
+//       <ellipse
+//         cx={side === "right" ? cx - 2 : cx + 2}
+//         cy={cy}
+//         rx={10}
+//         ry={26}
+//         fill="#FF5500"
+//         stroke="#141414"
+//         strokeWidth={2.5}
+//       />
+//     </motion.g>
+//   );
+// }
+
+// function StickerBadge({ type }: { type: EventMilestone["badgeType"] }) {
+//   const frameClass =
+//     "inline-flex h-9 w-9 md:h-11 md:w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#141414] shadow-[2px_3px_0px_#F5C9B0]";
+
+//   if (type === "bulb") {
+//     return (
+//       <div className={`${frameClass} bg-[#FBF4EE]`}>
+//         <svg viewBox="0 0 48 48" className="h-6 w-6 md:h-7 md:w-7" fill="none">
+//           <path
+//             d="M24 7C16.8 7 11 12.8 11 20C11 25.1 14 29.5 18.3 31.6V36H29.7V31.6C34 29.5 37 25.1 37 20C37 12.8 31.2 7 24 7Z"
+//             fill="#F6C8AE"
+//             stroke="#141414"
+//             strokeWidth="2.2"
+//           />
+//           <path
+//             d="M19 24C19 18 29 18 29 24C29 27 22 27 22 22"
+//             stroke="#FF5500"
+//             strokeWidth="2.4"
+//             strokeLinecap="round"
+//           />
+//           <rect
+//             x="19"
+//             y="36"
+//             width="10"
+//             height="5"
+//             rx="1.5"
+//             fill="#FF5500"
+//             stroke="#141414"
+//             strokeWidth="2"
+//           />
+//         </svg>
+//       </div>
+//     );
+//   }
+
+//   if (type === "browser") {
+//     return (
+//       <div className={`${frameClass} bg-[#F5D5C3]`}>
+//         <div className="flex h-5 w-7 flex-col rounded-[3px] border border-[#141414] bg-[#FF5500]">
+//           <div className="flex h-1.5 items-center gap-0.5 border-b border-[#141414] px-1">
+//             <span className="h-0.5 w-0.5 rounded-full bg-[#141414]" />
+//             <span className="h-0.5 w-0.5 rounded-full bg-[#141414]" />
+//           </div>
+//         </div>
+//       </div>
+//     );
+//   }
+
+//   if (type === "cube") {
+//     return (
+//       <div className={`${frameClass} -rotate-6 bg-[#F5D5C3]`}>
+//         <span className="text-xs font-black tracking-tight text-[#141414] md:text-sm">
+//           {"</>"}
+//         </span>
+//       </div>
+//     );
+//   }
+
+//   if (type === "ticket") {
+//     return (
+//       <div className={`${frameClass} rotate-3 bg-[#F5D5C3]`}>
+//         <svg viewBox="0 0 48 48" className="h-6 w-6 md:h-7 md:w-7" fill="none">
+//           <path
+//             d="M7 15h34v18H7z"
+//             fill="#FBF4EE"
+//             stroke="#141414"
+//             strokeWidth="2.2"
+//             strokeLinejoin="round"
+//           />
+//           <path
+//             d="M17 15v18"
+//             stroke="#141414"
+//             strokeWidth="1.8"
+//             strokeDasharray="2.5 2.5"
+//             strokeLinecap="round"
+//           />
+//           <circle
+//             cx="33"
+//             cy="24"
+//             r="2"
+//             fill="#FF5500"
+//             stroke="#141414"
+//             strokeWidth="1.2"
+//           />
+//         </svg>
+//       </div>
+//     );
+//   }
+
+//   return (
+//     <div className={`${frameClass} -rotate-3 bg-[#FF5500]`}>
+//       <svg viewBox="0 0 48 48" className="h-6 w-6 md:h-7 md:w-7" fill="none">
+//         <path
+//           d="M24 6l5.4 11.2L42 18.6l-9 8.8 2.1 12.4L24 33.8 12.9 39.8 15 27.4 6 18.6l12.6-1.4z"
+//           fill="#FBF4EE"
+//           stroke="#141414"
+//           strokeWidth="2.2"
+//           strokeLinejoin="round"
+//         />
+//       </svg>
+//     </div>
+//   );
+// }
+
+// function MilestoneNode({
+//   milestone,
+//   smoothProgress,
+//   isMobile,
+// }: {
+//   milestone: EventMilestone;
+//   smoothProgress: MotionValue<number>;
+//   isMobile: boolean;
+// }) {
+//   const leadWindow = 0.05;
+//   const [active, setActive] = useState(
+//     () => smoothProgress.get() >= milestone.progressAt - leadWindow
+//   );
+
+//   useMotionValueEvent(smoothProgress, "change", (v) => {
+//     setActive((prev) => {
+//       if (!prev && v >= milestone.progressAt - leadWindow) return true;
+//       if (prev && v < milestone.progressAt - leadWindow - 0.03) return false;
+//       return prev;
+//     });
+//   });
+
+//   const targetSize = isMobile ? 36 : 44;
+//   const targetGap = isMobile ? 6 : 10;
+//   const pos = isMobile ? milestone.mobile : milestone.desktop;
+
+//   const titleClass =
+//     "font-black uppercase tracking-[-0.03em] text-black text-2xl md:text-3xl lg:text-4xl leading-none";
+
+//   return (
+//     <div
+//       style={{ left: pos.x, top: pos.y }}
+//       className="absolute z-20 -translate-x-1/2 -translate-y-1/2 select-none"
+//     >
+//       <div className="relative flex flex-col items-center md:items-start">
+//         <div className="flex items-center">
+//           <span className={titleClass}>{milestone.titleLine1}</span>
+
+//           <motion.div
+//             initial={false}
+//             animate={
+//               active
+//                 ? {
+//                     width: targetSize,
+//                     height: targetSize,
+//                     marginLeft: targetGap,
+//                     marginRight: targetGap,
+//                     opacity: 1,
+//                     scale: 1,
+//                   }
+//                 : {
+//                     width: 0,
+//                     height: 0,
+//                     marginLeft: 0,
+//                     marginRight: 0,
+//                     opacity: 0,
+//                     scale: 0.4,
+//                   }
+//             }
+//             transition={{ duration: 0.4, ease: "backOut" }}
+//             className="flex shrink-0 items-center justify-center overflow-hidden"
+//           >
+//             <StickerBadge type={milestone.badgeType} />
+//           </motion.div>
+
+//           <span className={titleClass}>{milestone.titleLine2}</span>
+//         </div>
+
+//         {/* Shared card design for desktop and mobile */}
+//         <motion.div
+//           initial={false}
+//           animate={active ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
+//           transition={{
+//             duration: 0.32,
+//             delay: active ? 0.08 : 0,
+//             ease: "easeOut",
+//           }}
+//           whileHover={{ scale: 1.03 }}
+//           style={
+//             isMobile
+//               ? { rotate: 0 }
+//               : {
+//                   left: milestone.desktop.calloutOffsetX,
+//                   top: milestone.desktop.calloutOffsetY,
+//                   rotate: milestone.desktop.calloutRotate,
+//                 }
+//           }
+//           className={
+//             isMobile
+//               ? "z-30 mt-2.5 w-56 max-w-[82vw] rounded-2xl border border-[#FF5500] bg-[#FBF4EE] px-4 py-3 text-left shadow-sm"
+//               : "absolute w-60 rounded-2xl border border-[#FF5500] bg-[#FBF4EE]/95 px-4 py-3 shadow-sm backdrop-blur-xs"
+//           }
+//         >
+//           <div className="mb-1 flex items-center gap-2">
+//             <span className="rounded-full bg-[#FF5500] px-2 py-0.5 text-[12px] font-bold uppercase tracking-wider text-[#FBF4EE]">
+//               {milestone.date}
+//             </span>
+//             <span className="text-[12px] font-semibold uppercase tracking-wider text-[#141414]/75">
+//               {milestone.tag}
+//             </span>
+//           </div>
+//           <p className="text-[12px] font-medium leading-snug text-[#141414]">
+//             {milestone.description}
+//           </p>
+//         </motion.div>
+//       </div>
+//     </div>
+//   );
+// }
+
+
+// export default function ScrollJourney() {
+//   const containerRef = useRef<HTMLDivElement>(null);
+//   const [isMobile, setIsMobile] = useState(false);
+//   const [menuOpen, setMenuOpen] = useState(false);
+//   const [endReached, setEndReached] = useState(false);
+
+//   useEffect(() => {
+//     const mq = window.matchMedia("(max-width: 767px)");
+//     const update = () => setIsMobile(mq.matches);
+//     update();
+//     mq.addEventListener("change", update);
+//     return () => mq.removeEventListener("change", update);
+//   }, []);
+
+//   const { scrollYProgress } = useScroll({
+//     target: containerRef,
+//     offset: ["start 100%", "end 60%"],
+//   });
+
+//   const smoothProgress = useSpring(scrollYProgress, {
+//     stiffness: 75,
+//     damping: 22,
+//     mass: 0.4,
+//     restDelta: 0.001,
+//   });
+
+//   const activePath = isMobile ? MOBILE_PATH : DESKTOP_PATH;
+//   const viewBox = isMobile ? "0 0 430 1260" : "0 0 1440 1260";
+//   const lineLength = useTransform(smoothProgress, [0, 1], [0, 1]);
+
+//   useMotionValueEvent(smoothProgress, "change", (v) => {
+//     setEndReached(v >= 0.96);
+//   });
+
+//   const startPortal = isMobile ? { cx: 414, cy: 140 } : { cx: 1416, cy: 120 };
+//   const endPortal = isMobile ? { cx: 16, cy: 1170 } : { cx: 24, cy: 1170 };
+
+//   return (
+//     <div className="min-h-screen overflow-x-clip text-[#141414]">
+//       <ScrollReveal>
+//         <div className="text-center">
+//           <p className="mb-4 font-pixel text-[10px] uppercase tracking-widest text-[#FF5500]">
+//             What's On
+//           </p>
+//           <h2 className="mb-6 text-4xl font-bold tracking-tight text-[#141414] md:text-5xl">
+//             Events Through the Year
+//           </h2>
+//           <p className="mx-auto max-w-2xl text-lg text-[#141414]/80">
+//             From the first hello to the last goodbye — here's the year,
+//             one milestone at a time.
+//           </p>
+//         </div>
+//       </ScrollReveal>
+
+//       {menuOpen && (
+//         <div className="fixed inset-x-0 top-[72px] z-30 flex flex-col gap-3 border-b border-[#FF5500]/20 bg-[#FBF4EE] px-6 py-5 md:hidden">
+//           <a
+//             href="#work"
+//             onClick={() => setMenuOpen(false)}
+//             className="text-base font-bold"
+//           >
+//             Work
+//           </a>
+//           <a
+//             href="#about"
+//             onClick={() => setMenuOpen(false)}
+//             className="text-base font-bold"
+//           >
+//             About us
+//           </a>
+//           <a
+//             href="#contact"
+//             onClick={() => setMenuOpen(false)}
+//             className="text-base font-bold text-[#FF5500]"
+//           >
+//             Let's Talk
+//           </a>
+//         </div>
+//       )}
+
+//       <main
+//         ref={containerRef}
+//         className="relative mx-auto h-[1260px] w-full max-w-[1440px]"
+//       >
+//         <svg
+//           viewBox={viewBox}
+//           fill="none"
+//           preserveAspectRatio="none"
+//           className="pointer-events-none h-full w-full"
+//         >
+//           <path
+//             d={activePath}
+//             stroke="#FF5500"
+//             strokeOpacity={0.22}
+//             strokeWidth={isMobile ? 22 : 18}
+//             strokeLinecap="round"
+//             strokeLinejoin="round"
+//           />
+
+//           <motion.path
+//             d={activePath}
+//             stroke="#FF5500"
+//             strokeWidth={isMobile ? 22 : 18}
+//             strokeLinecap="round"
+//             strokeLinejoin="round"
+//             style={{ pathLength: lineLength }}
+//           />
+
+//           <Portal cx={startPortal.cx} cy={startPortal.cy} side="right" active />
+//           <Portal
+//             cx={endPortal.cx}
+//             cy={endPortal.cy}
+//             side="left"
+//             active={endReached}
+//           />
+//         </svg>
+
+//         {EVENTS.map((event) => (
+//           <MilestoneNode
+//             key={event.id}
+//             milestone={event}
+//             smoothProgress={smoothProgress}
+//             isMobile={isMobile}
+//           />
+//         ))}
+//       </main>
+//     </div>
+//   );
+// }
+
+import React, { useRef, useState, useEffect } from "react";
 import {
   motion,
-  motionValue,
-  useMotionValue,
-  useReducedMotion,
   useScroll,
+  useSpring,
   useTransform,
-} from 'framer-motion';
-import ScrollReveal from './ScrollReveal';
+  useMotionValueEvent,
+  type MotionValue,
+} from "framer-motion";
+import ScrollReveal from "./ScrollReveal";
 
-interface EventItem {
-  title: string;
-  date: string;
+interface EventMilestone {
+  id: string;
+  titleLine1: string;
+  titleLine2: string;
   description: string;
+  date: string;
   tag: string;
-  image: string;
+  /** Scroll progress [0..1] where the icon should pop in */
+  progressAt: number;
+  badgeType: "bulb" | "cube" | "browser" | "ticket" | "star";
+  desktop: {
+    x: string;
+    y: number;
+    calloutRotate: number;
+    calloutOffsetX: number;
+    calloutOffsetY: number;
+  };
+  mobile: {
+    x: string;
+    y: number;
+  };
 }
 
-const EVENTS: EventItem[] = [
+const EVENTS: EventMilestone[] = [
   {
-    title: 'Fresher Welcome',
-    date: 'JAN',
+    id: "fresher-welcome",
+    titleLine1: "FRESHER",
+    titleLine2: "WELCOME",
     description:
-      'Kick off the academic year with games, performances, and a hall full of new faces.',
-    tag: 'Flagship',
-    image:
-      'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&w=900&q=80',
+      "Kick off the academic year with games, performances, and a hall full of new faces.",
+    date: "JAN",
+    tag: "Flagship",
+    progressAt: 0.06,
+    badgeType: "bulb",
+    desktop: {
+      x: "69%",
+      y: 340,
+      calloutRotate: -3,
+      calloutOffsetX: -245,
+      calloutOffsetY: 46,
+    },
+    mobile: { x: "54%", y: 340 },
   },
   {
-    title: 'Tech Talks',
-    date: 'MAR',
+    id: "tech-talks",
+    titleLine1: "TECH",
+    titleLine2: "TALKS",
     description:
-      'Senior students and alumni share what the tech industry really looks like.',
-    tag: 'Talks',
-    image:
-      'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=900&q=80',
+      "Senior students and alumni share what the tech industry really looks like.",
+    date: "MAR",
+    tag: "Talks",
+    progressAt: 0.24,
+    badgeType: "browser",
+    desktop: {
+      x: "32%",
+      y: 600,
+      calloutRotate: 2.5,
+      calloutOffsetX: 155,
+      calloutOffsetY: 44,
+    },
+    mobile: { x: "42%", y: 600 },
   },
   {
-    title: 'Code Sprint',
-    date: 'JUN',
-    description: 'A one-day hackathon — form a team, ship something, win prizes.',
-    tag: 'Hackathon',
-    image:
-      'https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&w=900&q=80',
+    id: "code-sprint",
+    titleLine1: "CODE",
+    titleLine2: "SPRINT",
+    description:
+      "A one-day hackathon — form a team, ship something, win prizes.",
+    date: "JUN",
+    tag: "Hackathon",
+    progressAt: 0.42,
+    badgeType: "cube",
+    desktop: {
+      x: "68%",
+      y: 800,
+      calloutRotate: -2,
+      calloutOffsetX: -245,
+      calloutOffsetY: 46,
+    },
+    mobile: { x: "58%", y: 800 },
   },
   {
-    title: 'Club Fair',
-    date: 'SEP',
-    description: 'Meet every CEIT club under one roof and find your people.',
-    tag: 'Community',
-    image:
-      'https://images.unsplash.com/photo-1528605248644-14dd04022da1?auto=format&fit=crop&w=900&q=80',
+    id: "club-fair",
+    titleLine1: "CLUB",
+    titleLine2: "FAIR",
+    description: "Meet every CEIT club under one roof and find your people.",
+    date: "SEP",
+    tag: "Community",
+    progressAt: 0.62,
+    badgeType: "ticket",
+    desktop: {
+      x: "31%",
+      y: 1030,
+      calloutRotate: 2.5,
+      calloutOffsetX: 155,
+      calloutOffsetY: 44,
+    },
+    mobile: { x: "40%", y: 1030 },
   },
   {
-    title: 'Farewell Night',
-    date: 'DEC',
-    description: 'Send off our graduating seniors with a night to remember.',
-    tag: 'Farewell',
-    image:
-      'https://images.unsplash.com/photo-1552674605-db6ffd4facb5?auto=format&fit=crop&w=900&q=80',
+    id: "farewell-night",
+    titleLine1: "FAREWELL",
+    titleLine2: "NIGHT",
+    description: "Send off our graduating seniors with a night to remember.",
+    date: "DEC",
+    tag: "Farewell",
+    progressAt: 0.78,
+    badgeType: "star",
+    desktop: {
+      x: "59%",
+      y: 1170,
+      calloutRotate: -2,
+      calloutOffsetX: -170,
+      calloutOffsetY: 44,
+    },
+    mobile: { x: "56%", y: 1170 },
   },
 ];
 
-const DESKTOP_QUERY = '(min-width: 640px)';
+// Desktop path (1440 x 1260) — starts at right portal, ends at left portal
+const DESKTOP_PATH =
+  "M 1416 120 " +
+  "C 1270 155, 1135 225, 1015 330 " +
+  "C 940 400, 995 495, 1065 460 " +
+  "C 1125 430, 1085 350, 975 345 " +
+  "C 780 340, 520 460, 460 600 " +
+  "C 410 720, 840 700, 980 800 " +
+  "C 1090 880, 520 920, 446 1030 " +
+  "C 380 1125, 220 1170, 24 1170";
 
-const subscribeDesktop = (onChange: () => void) => {
-  const mql = window.matchMedia(DESKTOP_QUERY);
-  mql.addEventListener('change', onChange);
-  return () => mql.removeEventListener('change', onChange);
-};
-const getDesktopSnapshot = () => window.matchMedia(DESKTOP_QUERY).matches;
-const getServerSnapshot = () => false;
+// Mobile path (430 x 1260) — starts at right portal, ends at left portal
+const MOBILE_PATH =
+  "M 414 140 " +
+  "C 245 190, 90 250, 110 340 " +
+  "C 130 430, 325 490, 310 600 " +
+  "C 295 700, 105 720, 120 800 " +
+  "C 135 880, 330 930, 310 1030 " +
+  "C 290 1120, 140 1165, 16 1170";
 
-function useIsDesktop() {
-  return useSyncExternalStore(subscribeDesktop, getDesktopSnapshot, getServerSnapshot);
-}
-
-export default function Events() {
-  const isDesktop = useIsDesktop();
-  return isDesktop ? <DesktopEvents /> : <MobileEvents />;
-}
-
-type Point = { x: number; y: number };
-
-const DESKTOP_SEGMENT_COUNT = EVENTS.length + 1;
-
-function useMotionValues(count: number) {
-  const ref = useRef<ReturnType<typeof motionValue<number>>[]>([]);
-  if (ref.current.length !== count) {
-    ref.current = Array.from({ length: count }, () => motionValue(0));
-  }
-  return ref.current;
-}
-
-function DesktopEvents() {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const startDotRef = useRef<HTMLDivElement | null>(null);
-  const endDotRef = useRef<HTMLDivElement | null>(null);
-
-  const leftDotRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const rightDotRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const pathRefs = useRef<(SVGPathElement | null)[]>([]);
-
-  const [dims, setDims] = useState({ width: 0, height: 0 });
-  const [paths, setPaths] = useState<string[]>([]);
-  const [ranges, setRanges] = useState<{ start: number; end: number }[]>([]);
-
-  const pathMVs = useMotionValues(DESKTOP_SEGMENT_COUNT);
-
-  const arrowX = useMotionValue(0);
-  const arrowY = useMotionValue(0);
-  const arrowAngle = useMotionValue(0);
-  const arrowOpacity = useMotionValue(0);
-
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ['start 0.8', 'end 0.3'],
-  });
-
-  useEffect(() => {
-    const measure = () => {
-      const container = containerRef.current;
-      const startEl = startDotRef.current;
-      const endEl = endDotRef.current;
-      if (!container || !startEl || !endEl) return;
-
-      const cRect = container.getBoundingClientRect();
-
-      const centerOf = (el: HTMLElement): Point => {
-        const r = el.getBoundingClientRect();
-        return {
-          x: r.left - cRect.left + r.width / 2,
-          y: r.top - cRect.top + r.height / 2,
-        };
-      };
-
-      const startPt = centerOf(startEl);
-      const endPt = centerOf(endEl);
-
-      const innerPoints: Point[] = [];
-      for (let i = 0; i < EVENTS.length; i++) {
-        const isLeft = i % 2 === 0;
-        const innerEl = isLeft ? rightDotRefs.current[i] : leftDotRefs.current[i];
-        if (!innerEl) return;
-        innerPoints.push(centerOf(innerEl));
-      }
-
-      setDims({ width: cRect.width, height: cRect.height });
-
-      const curve = (a: Point, b: Point) => {
-        const midY = (a.y + b.y) / 2;
-        return `M ${a.x},${a.y} C ${a.x},${midY} ${b.x},${midY} ${b.x},${b.y}`;
-      };
-
-      const builtPaths: string[] = [];
-      builtPaths.push(curve(startPt, innerPoints[0]));
-      for (let i = 0; i < innerPoints.length - 1; i++) {
-        builtPaths.push(curve(innerPoints[i], innerPoints[i + 1]));
-      }
-      builtPaths.push(curve(innerPoints[innerPoints.length - 1], endPt));
-
-      setPaths(builtPaths);
-    };
-
-    measure();
-    const ro = new ResizeObserver(measure);
-    if (containerRef.current) ro.observe(containerRef.current);
-    window.addEventListener('resize', measure);
-    return () => {
-      ro.disconnect();
-      window.removeEventListener('resize', measure);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (paths.length === 0) return;
-    const lens = pathRefs.current
-      .slice(0, paths.length)
-      .map((p) => p?.getTotalLength() ?? 0);
-    const total = lens.reduce((a, b) => a + b, 0);
-    if (total === 0) return;
-
-    const next: { start: number; end: number }[] = [];
-    let cum = 0;
-    for (const len of lens) {
-      const start = cum / total;
-      cum += len;
-      next.push({ start, end: cum / total });
-    }
-    setRanges(next);
-  }, [paths]);
-
-  useEffect(() => {
-    if (ranges.length === 0) return;
-
-    const update = (v: number) => {
-      ranges.forEach((r, i) => {
-        const local = Math.max(0, Math.min(1, (v - r.start) / (r.end - r.start)));
-        pathMVs[i]?.set(local);
-      });
-
-      if (v <= 0) {
-        arrowOpacity.set(0);
-        return;
-      }
-      arrowOpacity.set(1);
-
-      let idx = ranges.length - 1;
-      for (let i = 0; i < ranges.length; i++) {
-        if (v >= ranges[i].start && v <= ranges[i].end) {
-          idx = i;
-          break;
-        }
-      }
-
-      const path = pathRefs.current[idx];
-      if (!path) return;
-
-      const len = path.getTotalLength();
-      const r = ranges[idx];
-      const local = Math.max(0, Math.min(1, (v - r.start) / (r.end - r.start)));
-      const dist = local * len;
-
-      const pt = path.getPointAtLength(dist);
-      const ptNext = path.getPointAtLength(Math.min(dist + 1.5, len));
-      const angle = (Math.atan2(ptNext.y - pt.y, ptNext.x - pt.x) * 180) / Math.PI;
-
-      arrowX.set(pt.x);
-      arrowY.set(pt.y);
-      arrowAngle.set(angle);
-    };
-
-    update(scrollYProgress.get());
-    return scrollYProgress.on('change', update);
-  }, [ranges, scrollYProgress, pathMVs, arrowX, arrowY, arrowAngle, arrowOpacity]);
-
+function Portal({
+  cx,
+  cy,
+  side,
+  active,
+}: {
+  cx: number;
+  cy: number;
+  side: "right" | "left";
+  active?: boolean;
+}) {
   return (
-    <section
-      id="events"
-      className="w-full px-6 py-24 transition-colors duration-300 dark:bg-gray-950"
+    <motion.g
+      initial={false}
+      animate={{ scale: active ? 1.08 : 1 }}
+      transition={{ duration: 0.3, ease: "easeOut" }}
+      style={{ transformOrigin: `${cx}px ${cy}px` }}
     >
-      <div className="mx-auto max-w-5xl">
-        <ScrollReveal>
-          <div className="mb-20 text-center">
-            <p className="mb-4 font-pixel text-[10px] uppercase tracking-widest text-blue-600 dark:text-blue-400">
-              What&apos;s On
-            </p>
-            <h2 className="mb-6 text-4xl font-bold tracking-tight text-gray-900 dark:text-white md:text-5xl">
-              Events Through the Year
-            </h2>
-            <p className="mx-auto max-w-2xl text-lg text-gray-700 dark:text-gray-300">
-              From the first hello to the last goodbye — here&apos;s the year,
-              one milestone at a time.
-            </p>
-          </div>
-        </ScrollReveal>
-
-        <div ref={containerRef} className="relative">
-          {dims.width > 0 && (
-            <svg
-              className="pointer-events-none absolute inset-0 z-0 block md:z-10"
-              width={dims.width}
-              height={dims.height}
-              viewBox={`0 0 ${dims.width} ${dims.height}`}
-              style={{ overflow: 'visible' }}
-              aria-hidden
-            >
-              <defs>
-                {paths.map((d, i) => (
-                  <mask key={i} id={`trail-mask-${i}`} maskUnits="userSpaceOnUse">
-                    <motion.path
-                      d={d}
-                      fill="none"
-                      stroke="white"
-                      strokeWidth="24"
-                      strokeLinecap="round"
-                      style={{ pathLength: pathMVs[i] }}
-                    />
-                  </mask>
-                ))}
-              </defs>
-
-              {paths.map((d, i) => (
-                <Fragment key={i}>
-                  <path
-                    ref={(el) => {
-                      pathRefs.current[i] = el;
-                    }}
-                    d={d}
-                    fill="none"
-                    strokeWidth="2.5"
-                    strokeDasharray="0.5 9"
-                    strokeLinecap="round"
-                    opacity="0.5"
-                    className="stroke-slate-500 dark:stroke-slate-500"
-                  />
-                  <path
-                    d={d}
-                    fill="none"
-                    strokeWidth="2.5"
-                    strokeDasharray="0.5 9"
-                    strokeLinecap="round"
-                    className="stroke-blue-600 dark:stroke-blue-400"
-                    mask={`url(#trail-mask-${i})`}
-                  />
-                </Fragment>
-              ))}
-
-              <motion.g
-                style={{ x: arrowX, y: arrowY, rotate: arrowAngle, opacity: arrowOpacity }}
-              >
-                <polygon
-                  points="-9,-6 8,0 -9,6"
-                  fill="white"
-                  stroke="#0f172a"
-                  strokeWidth="1.5"
-                  strokeLinejoin="round"
-                />
-              </motion.g>
-            </svg>
-          )}
-
-          <div className="mb-14 flex justify-center md:mb-16">
-            <div
-              ref={startDotRef}
-              className="z-20 h-4 w-4 rounded-full border-2 border-slate-900 bg-blue-500 shadow-[2px_2px_0px_#0f172a] dark:border-slate-600 dark:bg-blue-400 dark:shadow-[2px_2px_0px_#020617]"
-            />
-          </div>
-
-          <div className="relative flex flex-col gap-20 sm:gap-28">
-            {EVENTS.map((event, i) => {
-              const isLeft = i % 2 === 0;
-              return (
-                <ScrollReveal key={event.title} delay={i * 0.05}>
-                  <div className={`flex ${isLeft ? '' : 'sm:justify-end'}`}>
-                    <div className="relative w-full sm:w-[42%]">
-                      <EventCard event={event} />
-                      <div
-                        ref={(el) => {
-                          leftDotRefs.current[i] = el;
-                        }}
-                        className={`z-20 absolute top-1/2 -left-2 h-3.5 w-3.5 -translate-y-1/2 rounded-full border-2 border-slate-900 bg-white shadow-[2px_2px_0px_#0f172a] dark:border-slate-600 dark:bg-slate-100 dark:shadow-[2px_2px_0px_#020617] ${
-                          isLeft ? 'sm:hidden' : ''
-                        }`}
-                      />
-                      <div
-                        ref={(el) => {
-                          rightDotRefs.current[i] = el;
-                        }}
-                        className={`z-20 absolute top-1/2 -right-2 h-3.5 w-3.5 -translate-y-1/2 rounded-full border-2 border-slate-900 bg-white shadow-[2px_2px_0px_#0f172a] dark:border-slate-600 dark:bg-slate-100 dark:shadow-[2px_2px_0px_#020617] ${
-                          isLeft ? '' : 'sm:hidden'
-                        }`}
-                      />
-                    </div>
-                  </div>
-                </ScrollReveal>
-              );
-            })}
-          </div>
-
-          <div className="mt-20 flex flex-col items-center">
-            <div
-              ref={endDotRef}
-              className="z-20 mb-3 h-4 w-4 rounded-full border-2 border-slate-900 bg-blue-500 shadow-[2px_2px_0px_#0f172a] dark:border-slate-600 dark:bg-blue-400 dark:shadow-[2px_2px_0px_#020617]"
-            />
-            <span className="z-20 rounded-lg border-2 border-slate-900 bg-white px-4 py-2 font-pixel text-xs uppercase tracking-widest text-slate-900 shadow-[4px_4px_0px_#0f172a] dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:shadow-[4px_4px_0px_#020617]">
-              Semester End
-            </span>
-          </div>
-        </div>
-      </div>
-    </section>
+      <ellipse
+        cx={cx}
+        cy={cy}
+        rx={18}
+        ry={36}
+        className="fill-white stroke-slate-900 dark:fill-slate-800 dark:stroke-slate-300"
+        strokeWidth={3.5}
+      />
+      <ellipse
+        cx={side === "right" ? cx - 2 : cx + 2}
+        cy={cy}
+        rx={10}
+        ry={26}
+        className="fill-blue-600 stroke-slate-900 dark:fill-blue-400 dark:stroke-slate-900"
+        strokeWidth={2.5}
+      />
+    </motion.g>
   );
 }
 
-function MobileEvents() {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const railRef = useRef<HTMLDivElement>(null);
-  const [railHeight, setRailHeight] = useState(0);
-  const reduceMotion = useReducedMotion();
+function StickerBadge({ type }: { type: EventMilestone["badgeType"] }) {
+  const frameClass =
+    "inline-flex h-9 w-9 md:h-11 md:w-11 shrink-0 items-center justify-center rounded-xl border-2 border-slate-900 shadow-[2px_3px_0px_#0f172a] dark:border-slate-700 dark:shadow-[2px_3px_0px_#020617]";
 
-  // Progress 0 → 1 as the container scrolls from just-entered to near-exit.
-  // `start 0.8` → top of container reaches 80% of viewport
-  // `end 0.5`   → bottom of container reaches 50% of viewport (still visible)
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ['start 0.8', 'end 0.5'],
-  });
+  if (type === "bulb") {
+    return (
+      <div className={`${frameClass} bg-[#FBBF24]`}>
+        <svg viewBox="0 0 48 48" className="h-6 w-6 md:h-7 md:w-7" fill="none">
+          <path
+            d="M24 7C16.8 7 11 12.8 11 20C11 25.1 14 29.5 18.3 31.6V36H29.7V31.6C34 29.5 37 25.1 37 20C37 12.8 31.2 7 24 7Z"
+            fill="#FFFFFF"
+            stroke="#0f172a"
+            strokeWidth="2.2"
+          />
+          <path
+            d="M19 24C19 18 29 18 29 24C29 27 22 27 22 22"
+            stroke="#2563eb"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+          />
+          <rect
+            x="19"
+            y="36"
+            width="10"
+            height="5"
+            rx="1.5"
+            fill="#2563eb"
+            stroke="#0f172a"
+            strokeWidth="2"
+          />
+        </svg>
+      </div>
+    );
+  }
 
-  // Arrow travels from rail top (0) to rail bottom (railHeight)
-  const arrowY = useTransform(scrollYProgress, [0, 1], [0, railHeight]);
+  if (type === "browser") {
+    return (
+      <div className={`${frameClass} bg-[#7CC8F8]`}>
+        <div className="flex h-5 w-7 flex-col rounded-[3px] border border-slate-900 bg-blue-600">
+          <div className="flex h-1.5 items-center gap-0.5 border-b border-slate-900 px-1">
+            <span className="h-0.5 w-0.5 rounded-full bg-white" />
+            <span className="h-0.5 w-0.5 rounded-full bg-white" />
+          </div>
+        </div>
+      </div>
+    );
+  }
 
-  useEffect(() => {
-    const measure = () => {
-      if (railRef.current) setRailHeight(railRef.current.offsetHeight);
-    };
-    measure();
+  if (type === "cube") {
+    return (
+      <div className={`${frameClass} -rotate-6 bg-[#1EE87A]`}>
+        <span className="text-xs font-black tracking-tight text-slate-900 md:text-sm">
+          {"</>"}
+        </span>
+      </div>
+    );
+  }
 
-    const ro = new ResizeObserver(measure);
-    if (railRef.current) ro.observe(railRef.current);
-    return () => ro.disconnect();
-  }, []);
+  if (type === "ticket") {
+    return (
+      <div className={`${frameClass} rotate-3 bg-[#7CC8F8]`}>
+        <svg viewBox="0 0 48 48" className="h-6 w-6 md:h-7 md:w-7" fill="none">
+          <path
+            d="M7 15h34v18H7z"
+            fill="#FFFFFF"
+            stroke="#0f172a"
+            strokeWidth="2.2"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M17 15v18"
+            stroke="#0f172a"
+            strokeWidth="1.8"
+            strokeDasharray="2.5 2.5"
+            strokeLinecap="round"
+          />
+          <circle
+            cx="33"
+            cy="24"
+            r="2"
+            fill="#2563eb"
+            stroke="#0f172a"
+            strokeWidth="1.2"
+          />
+        </svg>
+      </div>
+    );
+  }
 
   return (
-    <section
-      id="events"
-      className="w-full px-5 py-20 transition-colors duration-300 dark:bg-gray-950"
+    <div className={`${frameClass} -rotate-3 bg-[#FBBF24]`}>
+      <svg viewBox="0 0 48 48" className="h-6 w-6 md:h-7 md:w-7" fill="none">
+        <path
+          d="M24 6l5.4 11.2L42 18.6l-9 8.8 2.1 12.4L24 33.8 12.9 39.8 15 27.4 6 18.6l12.6-1.4z"
+          fill="#FFFFFF"
+          stroke="#0f172a"
+          strokeWidth="2.2"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </div>
+  );
+}
+
+function MilestoneNode({
+  milestone,
+  smoothProgress,
+  isMobile,
+}: {
+  milestone: EventMilestone;
+  smoothProgress: MotionValue<number>;
+  isMobile: boolean;
+}) {
+  const leadWindow = 0.05;
+  const [active, setActive] = useState(
+    () => smoothProgress.get() >= milestone.progressAt - leadWindow
+  );
+
+  useMotionValueEvent(smoothProgress, "change", (v) => {
+    setActive((prev) => {
+      if (!prev && v >= milestone.progressAt - leadWindow) return true;
+      if (prev && v < milestone.progressAt - leadWindow - 0.03) return false;
+      return prev;
+    });
+  });
+
+  const targetSize = isMobile ? 36 : 44;
+  const targetGap = isMobile ? 6 : 10;
+  const pos = isMobile ? milestone.mobile : milestone.desktop;
+
+  const titleClass =
+    "font-black uppercase tracking-[-0.03em] text-slate-900 dark:text-slate-100 text-2xl md:text-3xl lg:text-4xl leading-none";
+
+  return (
+    <div
+      style={{ left: pos.x, top: pos.y }}
+      className="absolute z-20 -translate-x-1/2 -translate-y-1/2 select-none"
     >
-      <div className="mx-auto max-w-md">
-        {/* Header */}
-        <header className="mb-12 text-center">
-          <p className="mb-3 font-pixel text-[10px] uppercase tracking-widest text-blue-600 dark:text-blue-400">
-            What&apos;s On
+      <div className="relative flex flex-col items-center md:items-start">
+        <div className="flex items-center">
+          <span className={titleClass}>{milestone.titleLine1}</span>
+
+          <motion.div
+            initial={false}
+            animate={
+              active
+                ? {
+                    width: targetSize,
+                    height: targetSize,
+                    marginLeft: targetGap,
+                    marginRight: targetGap,
+                    opacity: 1,
+                    scale: 1,
+                  }
+                : {
+                    width: 0,
+                    height: 0,
+                    marginLeft: 0,
+                    marginRight: 0,
+                    opacity: 0,
+                    scale: 0.4,
+                  }
+            }
+            transition={{ duration: 0.4, ease: "backOut" }}
+            className="flex shrink-0 items-center justify-center overflow-hidden"
+          >
+            <StickerBadge type={milestone.badgeType} />
+          </motion.div>
+
+          <span className={titleClass}>{milestone.titleLine2}</span>
+        </div>
+
+        {/* Shared card design for desktop and mobile */}
+        <motion.div
+          initial={false}
+          animate={active ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
+          transition={{
+            duration: 0.32,
+            delay: active ? 0.08 : 0,
+            ease: "easeOut",
+          }}
+          whileHover={{ scale: 1.03 }}
+          style={
+            isMobile
+              ? { rotate: 0 }
+              : {
+                  left: milestone.desktop.calloutOffsetX,
+                  top: milestone.desktop.calloutOffsetY,
+                  rotate: milestone.desktop.calloutRotate,
+                }
+          }
+          className={
+            isMobile
+              ? "z-30 mt-2.5 w-56 max-w-[82vw] rounded-2xl border-2 border-slate-900 bg-white px-4 py-3 text-left shadow-[4px_4px_0px_#0f172a] dark:border-slate-700 dark:bg-slate-800 dark:shadow-[4px_4px_0px_#020617]"
+              : "absolute w-60 rounded-2xl border-2 border-slate-900 bg-white/95 px-4 py-3 shadow-[4px_4px_0px_#0f172a] backdrop-blur-xs dark:border-slate-700 dark:bg-slate-800/95 dark:shadow-[4px_4px_0px_#020617]"
+          }
+        >
+          <div className="mb-1 flex items-center gap-2">
+            <span className="rounded-full border border-slate-900 bg-[#7CC8F8] px-2 py-0.5 text-[12px] font-bold uppercase tracking-wider text-slate-900 dark:border-slate-600">
+              {milestone.date}
+            </span>
+            <span className="text-[12px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+              {milestone.tag}
+            </span>
+          </div>
+          <p className="text-[12px] font-medium leading-snug text-slate-800 dark:text-slate-200">
+            {milestone.description}
           </p>
-          <h2 className="mb-4 text-3xl font-bold tracking-tight text-gray-900 dark:text-white">
+        </motion.div>
+      </div>
+    </div>
+  );
+}
+
+export default function ScrollJourney() {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [isMobile, setIsMobile] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [endReached, setEndReached] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    const update = () => setIsMobile(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ["start 100%", "end 60%"],
+  });
+
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 75,
+    damping: 22,
+    mass: 0.4,
+    restDelta: 0.001,
+  });
+
+  const activePath = isMobile ? MOBILE_PATH : DESKTOP_PATH;
+  const viewBox = isMobile ? "0 0 430 1260" : "0 0 1440 1260";
+  const lineLength = useTransform(smoothProgress, [0, 1], [0, 1]);
+
+  useMotionValueEvent(smoothProgress, "change", (v) => {
+    setEndReached(v >= 0.96);
+  });
+
+  const startPortal = isMobile ? { cx: 414, cy: 140 } : { cx: 1416, cy: 120 };
+  const endPortal = isMobile ? { cx: 16, cy: 1170 } : { cx: 24, cy: 1170 };
+
+  return (
+    <div className="min-h-screen overflow-x-clip px-6 py-24 text-slate-900 transition-colors duration-300 dark:bg-slate-900 dark:text-slate-100">
+      <ScrollReveal>
+        <div className="text-center">
+          <p className="mb-4 font-pixel text-[10px] uppercase tracking-widest text-blue-600 dark:text-blue-400">
+            What's On
+          </p>
+          <h2 className="mb-6 text-4xl font-bold tracking-tight text-gray-900 dark:text-white md:text-5xl">
             Events Through the Year
           </h2>
-          <p className="text-[15px] text-gray-700 dark:text-gray-300">
-            From the first hello to the last goodbye — here&apos;s the year,
+          <p className="mx-auto max-w-2xl text-lg text-gray-700 dark:text-gray-300">
+            From the first hello to the last goodbye — here's the year,
             one milestone at a time.
           </p>
-        </header>
-
-        <div ref={containerRef} className="relative">
-          {/* Rail: thin vertical spine the arrow travels down */}
-          <div
-            ref={railRef}
-            className="absolute left-2.25 top-2 bottom-2 w-0.5"
-            aria-hidden
-          >
-            {/* Gray base (full length) */}
-            <div className="absolute inset-0 bg-slate-300 dark:bg-slate-700" />
-
-            {/* Blue trail grows from top as user scrolls */}
-            <motion.div
-              className="absolute inset-0 origin-top bg-blue-500 dark:bg-blue-400"
-              style={{ scaleY: scrollYProgress }}
-            />
-
-            {/* Traveling arrow — translateY only */}
-            {railHeight > 0 && (
-              <motion.div
-                className="absolute -left-1.75 top-0 z-30 h-4 w-4"
-                style={{ y: arrowY }}
-              >
-                <ArrowDown />
-              </motion.div>
-            )}
-          </div>
-
-          {/* Start marker */}
-          <div className="relative pb-8 pl-10">
-            <span className="absolute left-0.5 top-2 h-4 w-4 rounded-full border-2 border-slate-900 bg-blue-500 shadow-[2px_2px_0px_#0f172a] dark:border-slate-600 dark:bg-blue-400 dark:shadow-[2px_2px_0px_#020617]" />
-            <p className="pt-2.5 font-pixel text-[10px] uppercase tracking-widest text-slate-500 dark:text-slate-400">
-              Start of Year
-            </p>
-          </div>
-
-          {/* Cards */}
-          <ol>
-            {EVENTS.map((event, i) => (
-              <MobileEventItem
-                key={event.title}
-                event={event}
-                index={i}
-                reduceMotion={!!reduceMotion}
-              />
-            ))}
-          </ol>
-
-          {/* End marker */}
-          <div className="relative pt-3 pl-10">
-            <span className="absolute left-0.5 top-3 h-4 w-4 rounded-full border-2 border-slate-900 bg-blue-500 shadow-[2px_2px_0px_#0f172a] dark:border-slate-600 dark:bg-blue-400 dark:shadow-[2px_2px_0px_#020617]" />
-            <span className="inline-block rounded-lg border-2 border-slate-900 bg-white px-3.5 py-1.5 font-pixel text-[10px] uppercase tracking-widest text-slate-900 shadow-[3px_3px_0px_#0f172a] dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:shadow-[3px_3px_0px_#020617]">
-              Semester End
-            </span>
-          </div>
         </div>
-      </div>
-    </section>
-  );
-}
+      </ScrollReveal>
 
-interface MobileEventItemProps {
-  event: EventItem;
-  index: number;
-  reduceMotion: boolean;
-}
+      {menuOpen && (
+        <div className="fixed inset-x-0 top-[72px] z-30 flex flex-col gap-3 border-b-2 border-slate-900 bg-white px-6 py-5 dark:border-slate-700 dark:bg-slate-800 md:hidden">
+          <a
+            href="#work"
+            onClick={() => setMenuOpen(false)}
+            className="text-base font-bold"
+          >
+            Work
+          </a>
+          <a
+            href="#about"
+            onClick={() => setMenuOpen(false)}
+            className="text-base font-bold"
+          >
+            About us
+          </a>
+          <a
+            href="#contact"
+            onClick={() => setMenuOpen(false)}
+            className="text-base font-bold text-blue-600 dark:text-blue-400"
+          >
+            Let's Talk
+          </a>
+        </div>
+      )}
 
-function MobileEventItem({ event, index, reduceMotion }: MobileEventItemProps) {
-  return (
-    <li className="relative pb-10 pl-10">
-      {/* Waypoint dot on the rail */}
-      <span
-        aria-hidden
-        className="absolute left-0.5 top-3 h-4 w-4 rounded-full border-2 border-slate-900 bg-white shadow-[2px_2px_0px_#0f172a] dark:border-slate-600 dark:bg-slate-800 dark:shadow-[2px_2px_0px_#020617]"
-      />
-
-      {/* Card reveal — one-shot, no scroll listener */}
-      <motion.div
-        initial={reduceMotion ? false : { opacity: 0, y: 16 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.15, margin: '0px 0px -40px 0px' }}
-        transition={{
-          duration: 0.4,
-          ease: [0.22, 1, 0.36, 1],
-          delay: Math.min(index, 3) * 0.04,
-        }}
+      <main
+        ref={containerRef}
+        className="relative mx-auto h-[1260px] w-full max-w-[1440px]"
       >
-        <EventCard event={event} />
-      </motion.div>
-    </li>
-  );
-}
+        <svg
+          viewBox={viewBox}
+          fill="none"
+          preserveAspectRatio="none"
+          className="pointer-events-none h-full w-full"
+        >
+          <path
+            d={activePath}
+            className="stroke-blue-500 dark:stroke-blue-400"
+            strokeOpacity={0.22}
+            strokeWidth={isMobile ? 22 : 18}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
 
-function ArrowDown() {
-  return (
-    <svg viewBox="0 0 20 20" className="h-full w-full">
-      <polygon
-        points="10,18 2,8 18,8"
-        fill="white"
-        stroke="#0f172a"
-        strokeWidth="2"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
+          <motion.path
+            d={activePath}
+            className="stroke-blue-500 dark:stroke-blue-400"
+            strokeWidth={isMobile ? 22 : 18}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            style={{ pathLength: lineLength }}
+          />
 
+          <Portal cx={startPortal.cx} cy={startPortal.cy} side="right" active />
+          <Portal
+            cx={endPortal.cx}
+            cy={endPortal.cy}
+            side="left"
+            active={endReached}
+          />
+        </svg>
 
-function EventCard({ event }: { event: EventItem }) {
-  return (
-    <article className="overflow-hidden rounded-xl border-2 border-slate-900 bg-white shadow-[6px_6px_0px_#0f172a] dark:border-slate-700 dark:bg-slate-800 dark:shadow-[6px_6px_0px_#020617]">
-      <div className="relative h-44">
-        <img
-          src={event.image}
-          alt={event.title}
-          loading="lazy"
-          decoding="async"
-          className="h-full w-full object-cover"
-        />
-        <div className="absolute inset-0 bg-linear-to-t from-black/30 to-transparent" />
-
-        <span className="absolute left-3 top-3 rounded-md border-2 border-slate-900 bg-[#FBBF24] px-2.5 py-1 font-pixel text-[10px] uppercase tracking-wider text-slate-900 shadow-[2px_2px_0px_#0f172a]">
-          {event.date}
-        </span>
-
-        <span className="absolute right-3 top-3 rounded-md border-2 border-slate-900 bg-white/95 px-2 py-1 font-pixel text-[9px] uppercase tracking-wider text-slate-700 shadow-[2px_2px_0px_#0f172a]">
-          {event.tag}
-        </span>
-      </div>
-
-      <div className="p-5">
-        <h3 className="mb-2 text-xl font-bold text-slate-900 dark:text-slate-100">
-          {event.title}
-        </h3>
-        <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-          {event.description}
-        </p>
-      </div>
-    </article>
+        {EVENTS.map((event) => (
+          <MilestoneNode
+            key={event.id}
+            milestone={event}
+            smoothProgress={smoothProgress}
+            isMobile={isMobile}
+          />
+        ))}
+      </main>
+    </div>
   );
 }

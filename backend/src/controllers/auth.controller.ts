@@ -19,7 +19,7 @@ async function loginFunction(req: Request, res: Response) {
   try {
     const { admission_id, password }: loginProps = req.body ?? {};
 
-    if (!validateAdmissionId(admission_id) || !validatePassword(password)) {
+    if (!validateAdmissionId(admission_id)) {
       throw serviceError(CODES.INVALID_CREDENTIALS);
     }
 
@@ -51,7 +51,6 @@ async function logoutFunction(req: Request, res: Response) {
 
 async function refreshFunction(req: Request, res: Response) {
   try {
-    console.log("Refreshing...");
     const refreshToken = getRefreshTokenFromCookie(req);
     if (!refreshToken) throw serviceError(CODES.INVALID_TOKEN);
 
@@ -62,7 +61,6 @@ async function refreshFunction(req: Request, res: Response) {
     } = await rotateRefreshToken(refreshToken);
 
     setAuthCookies(res, accessToken, newRefreshToken, ttlSeconds);
-    console.log("Successfully refreshed.");
     return res.status(200).json({ message: "Refreshed successfully." });
   } catch (err: any) {
     const code = err?.code ?? err?.error;
@@ -73,11 +71,11 @@ async function refreshFunction(req: Request, res: Response) {
   }
 }
 
+// do we even need session id?
 async function getMeFunction(req: AuthedRequest, res: Response) {
   try {
     const data = await getUser({ user_id: req.user?.user_id as string });
 
-    console.log("getMeFunction, data: ", data);
     return res.status(200).json({ user: {...data, sid: req.user?.sid} });
   } catch (err: any) {
     return sendError(res, err, "getMeFunction");

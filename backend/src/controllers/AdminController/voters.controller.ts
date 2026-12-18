@@ -375,6 +375,7 @@ async function deleteAllVotersHandler(_req: AuthedRequest, res: Response) {
 
 async function deleteVoterHandler(req: AuthedRequest, res: Response) {
   try {
+    // SHOULD I CHECK BEFORE DELETING DATA
     const voter_id = req.params.id as string;
     if (!voter_id) {
       return res.status(400).json({ message: "Missing voter id." });
